@@ -1,0 +1,37 @@
+name: refresh-cdn
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'version.json'
+  workflow_dispatch:
+
+jobs:
+  verify-and-purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验 version.json 与 index.html 一致
+        run: |
+          python3 - <<'PY'
+          import re, json, hashlib, sys
+          h = open('index.html','rb').read()
+          m = re.search(rb"const APP_VER = '([0-9.]+)'", h)
+          assert m, 'index.html 里找不到 APP_VER'
+          v = m.group(1).decode()
+          d = json.load(open('version.json'))
+          assert d['ver'] == v, f"version.json={d['ver']} 与 index.html={v} 不一致"
+          assert d['md5'] == hashlib.md5(h).hexdigest(), 'md5 不一致，说明忘了跑 publish.sh'
+          print('ok', v, len(h), 'bytes')
+          PY
+
+      - name: 刷新 jsDelivr 缓存
+        run: |
+          for f in index.html version.json; do
+            echo "--- $f"
+            curl -sS --max-time 30 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" || true
+            echo
+          done

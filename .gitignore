@@ -1,0 +1,12 @@
+# 构建产物
+*.apk
+app/out/
+app/assets/
+app/build/
+# 签名文件（要云构建就放进 Secrets）
+*.jks
+*.keystore
+# 系统杂物
+.DS_Store
+Thumbs.db
+node_modules/
