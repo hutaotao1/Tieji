@@ -1,52 +1,39 @@
-# 铁记 Tieji
+# 铁记 · GitHub 托管
 
-自用的健身记录 App（Android WebView 外壳 + 单文件前端）。这个仓库同时承担两件事：
-
-1. **界面热更新的源**：手机上的 App 启动时读 `version.json`，发现有新版就下载 `index.html` 换上，不用重新装包。
-2. **源码存档**：前端、Android 外壳、打包脚本、数据库建表脚本都在这里。
+安卓健身记录 App，前端是单文件 `index.html`（就是 `铁记.html`），外面套一个 WebView 壳。
 
 ## 目录
 
-```
-index.html                前端整包（App 实际加载的就是它，也是热更新下载的文件）
-version.json              版本清单：ver / size / md5 / at / note（App 先读它，1KB）
-app/                      Android 外壳工程（AndroidManifest.xml、src、res）
-tools/pkwall/             吃播对战墙的源码（css / html / js）与注入脚本
-tools/build.sh            本地打 APK（需要 JDK17 + Android SDK）
-tools/publish.sh          一键发布：同步 index.html → 生成 version.json → 提交推送
-db/组队.sql               组队功能所需的数据表
-```
+| 路径 | 作用 |
+| --- | --- |
+| `index.html` | 前端主体（改界面就改这个，改完跑 `tools/publish.sh`） |
+| `version.json` | 热更新版本清单（ver / size / md5） |
+| `apk.json` | 安装包版本清单（ver / size / md5 / 下载地址），Actions 打完包自动写 |
+| `app/` | Android 工程（Manifest、Java、res、精灵图压缩包） |
+| `tools/build.sh` | 打 APK（本地和 CI 通用） |
+| `tools/publish.sh` | 发布前端：同步 index.html → 重写 version.json → 提交推送 |
+| `db/组队.sql` | 组队相关表结构 |
 
-## 怎么发一版新界面
+## 只改界面（不用装 Android 工具）
 
 ```bash
-# 1. 改前端（源文件在聊天目录里的 铁记.html，同时把里面的 APP_VER 加 1）
-# 2. 发布
 bash tools/publish.sh ../铁记.html "这次改了什么"
 ```
 
-`publish.sh` 会做三件事：把源文件复制成 `index.html`、按里面的 `APP_VER` 重写 `version.json`、提交并推送。
-推上去之后 `.github/workflows/refresh-cdn.yml` 会自动校验版本号与 md5，并刷新 jsDelivr 缓存，手机下次打开就能拿到新版。
+推上去后 `refresh-cdn` 会自动校验 md5 并清 jsDelivr 缓存，手机下次检查更新就能拿到。
 
-## App 侧的取数顺序
+## 出 APK
 
-外壳里写死了 4 个源，依次尝试，5～6 秒没响应就换下一个：
+改 `app/AndroidManifest.xml` 的 `versionCode/versionName`，推 main（或手动 Actions → build-apk → Run workflow）即可：
 
-| 顺序 | 地址 | 说明 |
-|---|---|---|
-| 1 | `https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/` | 国内一般能通，push 后由 Actions 主动刷缓存 |
-| 2 | `https://hutaotao1.github.io/Tieji/` | GitHub Pages，缓存约 10 分钟 |
-| 3 | `https://raw.githubusercontent.com/hutaotao1/Tieji/main/` | 直连 GitHub，国内时通时不通 |
-| 4 | `.../tieji-app/`（Supabase Storage） | 老的兜底源，GitHub 全挂时才用 |
+- Actions 拉代码 → 用 Secret 里的签名还原 `app/debug.jks` → `tools/build.sh` → 产物挂到 `Release v<versionName>` → 自动生成 `apk.json`
+- 手机端「我的 → 检查更新」会看到「下载新版安装包」按钮，点它走系统浏览器下载安装（签名一致，覆盖安装不丢记录）
 
-每个源都是先取 `version.json` 比对版本，只有确实更新才下载 3MB 的 `index.html`，避免每次启动白跑流量。
+需要的 Secrets：`KEYSTORE_B64`（debug.jks 的 base64）、`KEYSTORE_PASS`、`KEY_PASS`。
 
-## 本地打包 APK
+## 热更新地址（前端按顺序试）
 
-需要 JDK17 与 Android SDK（build-tools 34、platform android-34）：
-
-```bash
-bash tools/build.sh          # 产物在上级目录的 铁记.apk
-```
-
-签名用的是工程里的 `debug.jks`（没有提交到仓库）。如果要让 GitHub Actions 云端出包，把 keystore 以 base64 存进仓库 Secrets（`KEYSTORE_B64`、`KEYSTORE_PASS`、`KEY_ALIAS`），再启用 `build-apk.yml`。
+1. `https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/`
+2. `https://hutaotao1.github.io/Tieji/`
+3. `https://raw.githubusercontent.com/hutaotao1/Tieji/main/`
+4. Supabase（老源，兜底）
