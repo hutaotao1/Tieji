@@ -250,9 +250,16 @@ html[data-skin="anime"] .dtRingSvg .tk,html[data-skin="minimal"] .dtRingSvg .tk{
 .dtSearch{width:100%;height:40px;border-radius:11px;background:var(--bg);border:1px solid var(--line);padding:0 12px;font-size:13px;margin-bottom:10px;outline:none}
 .dtSearch:focus{border-color:var(--acc)}
 .dtRow{width:100%;display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid var(--line2);text-align:left}
-.dtRow .nm{flex:1 1 auto;font-size:13.5px;font-weight:600}
-.dtRow .pc{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}
+.dtRow .nm{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:0;font-size:13.5px;font-weight:600}
+.dtRow .nmT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtRow .nm .dtTag{flex:0 0 auto}
+.dtRow .pc{flex:0 0 auto;white-space:nowrap;font-size:10px;color:var(--dim2);font-variant-numeric:tabular-nums;text-align:right;line-height:1.35}
 .dtRow .plus{width:22px;height:22px;border-radius:7px;background:var(--card2);color:var(--acc);display:grid;place-items:center;font-size:14px;font-weight:700;flex:0 0 22px}
+.dtRow{cursor:pointer}
+.dtRow .edit{width:24px;height:24px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--dim);display:grid;place-items:center;font-size:12px;line-height:1;flex:0 0 24px}
+.dtRow .edit:active{background:var(--card2);border-color:var(--acc);color:var(--acc)}
+.cfDel{background:transparent!important;color:var(--warn)!important;box-shadow:inset 0 0 0 1px rgba(255,95,95,.42);flex:0 0 84px!important}
+.cfDel.arm{background:rgba(255,95,95,.2)!important;color:#FFB3B3!important;box-shadow:inset 0 0 0 1px var(--warn)}
 .dtRow:active .nm{color:var(--acc)}
 
 .dtPickBox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -275,7 +282,7 @@ html[data-skin="anime"] .dtRingSvg .tk,html[data-skin="minimal"] .dtRingSvg .tk{
 .dtLive b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .dtLive small{font-size:10px;color:var(--dim);font-weight:600}
 .dtLive em{font-style:normal;margin-left:auto;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
-.dtSheetBtns{display:flex;gap:10px;margin-top:4px}
+.dtSheetBtns{display:flex;gap:10px;margin-top:4px;position:sticky;bottom:-1px;z-index:2;background:var(--card);padding:10px 0 2px;box-shadow:0 -10px 14px -8px rgba(0,0,0,.45)}
 .dtSheetBtns button{flex:1;height:46px;border-radius:12px;font-weight:700;font-size:13.5px;padding:0 6px}
 
 .dtStatus{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
@@ -844,18 +851,18 @@ html[data-skin="brutal"] :focus-visible{outline:4px solid #FF6B6B!important;outl
 .dtThumb{width:42px;height:42px;border-radius:10px;overflow:hidden;flex:0 0 42px;background:var(--card2);display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--dim2)}
 .dtThumb img{width:100%;height:100%;object-fit:cover;display:block}
 .dtRow{display:flex;align-items:center;gap:10px}
-.dtTag{font-style:normal;font-size:9.5px;font-weight:700;color:var(--acc);background:var(--accSoft);border-radius:5px;padding:1px 4px;margin-left:6px;vertical-align:1px}
+.dtTag{font-style:normal;font-size:9px;font-weight:700;color:var(--acc);background:var(--accSoft);border-radius:4px;padding:1px 3px;margin-left:5px;vertical-align:1px;white-space:nowrap}
 .dtCfBtn{width:100%;height:38px;border-radius:11px;background:var(--card2);color:var(--acc);font-size:12.5px;font-weight:800;margin:0 0 10px;box-shadow:inset 0 0 0 1px var(--accLine)}
 .dtPickHd{display:flex;gap:11px;align-items:center;margin-bottom:8px}
 .dtPickImg{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:0 0 54px;background:var(--card2);display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--dim2)}
 .dtPickHdT{min-width:0;flex:1}
 .cfRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .cfLb{flex:0 0 46px;font-size:12px;color:var(--dim);font-weight:700}
-.cfRow input,.cfRow select{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:0 11px;font-size:13.5px;color:var(--txt);outline:none}
-.cfGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.cfRow input,.cfRow select{flex:1;min-width:0;box-sizing:border-box;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:0 11px;font-size:13.5px;color:var(--txt);outline:none}
+.cfGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-bottom:10px}
 .cfGrid label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim)}
 .cfGrid small{font-size:9.5px;color:var(--dim2)}
-.cfGrid input{height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:0 10px;font-size:14px;font-weight:700;color:var(--txt);outline:none}
+.cfGrid input{width:100%;min-width:0;box-sizing:border-box;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:0 10px;font-size:14px;font-weight:700;color:var(--txt);outline:none}
 .cfPhoto{display:flex;gap:11px;align-items:center;margin:2px 0 8px}
 .cfPv{width:64px;height:64px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:10px;color:var(--dim2);overflow:hidden;flex:0 0 64px}
 .cfPv img{width:100%;height:100%;object-fit:cover}
@@ -1378,7 +1385,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.8.9';
+const APP_VER = '1.9.0';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/',
@@ -4203,11 +4210,12 @@ function dtRowHTML(f) {
   const per = Math.round(f[1] * U.g / 100);
   const thumb = im ? `<span class="dtThumb"><img src="${im}" alt=""></span>`
     : `<span class="dtThumb dtThumbNo">${esc(f[0].slice(0, 1))}</span>`;
-  return `<button class="dtRow" data-dtfood="${esc(f[0])}">
+  return `<div class="dtRow" data-dtfood="${esc(f[0])}">
       ${thumb}
-      <span class="nm">${esc(f[0])}${f[5] === 'custom' ? '<i class="dtTag">自定义</i>' : ''}</span>
-      <span class="pc">1 ${U.label} ≈ ${Math.round(U.g)}g · <b>${per}</b> 大卡<br>${f[1]} 大卡/100g</span>
-      <span class="plus">+</span></button>`;
+      <span class="nm"><span class="nmT">${esc(f[0])}</span></span>
+      <span class="pc"><b>${per}</b> 大卡<br>1${U.label} ${Math.round(U.g)}g</span>
+      ${f[5] === 'custom' ? `<button class="edit" data-dtedit="${esc(f[0])}" title="修改这个食物"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>` : ''}
+      <span class="plus">+</span></div>`;
 }
 function dtListHTML() {
   const q = dtPickState.q.trim();
@@ -4354,6 +4362,8 @@ $('#sheet').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('#dtCfNew')) { cfOpenForm(); return; }
+  const ed = e.target.closest('[data-dtedit]');
+  if (ed) { e.preventDefault(); cfOpenForm(ed.dataset.dtedit); return; }
   const fd = e.target.closest('[data-dtfood]');
   if (fd) {
     const f = dtFood(fd.dataset.dtfood);
@@ -4856,32 +4866,34 @@ function cfCompress(file, cb) {
   };
   fr.readAsDataURL(file);
 }
-function cfOpenForm() {
+function cfOpenForm(editName) {
+  const old = editName ? cfList().find(o => o.n === editName) : null;
   const cats = [{ k: 'home', n: '家常菜' }, { k: 'staple', n: '主食' }, { k: 'meat', n: '肉禽蛋' }, { k: 'seafood', n: '水产' }, { k: 'dairy', n: '奶豆' }, { k: 'veg', n: '蔬菜' }, { k: 'fruit', n: '水果' }, { k: 'snack', n: '零食饮品' }, { k: 'light', n: '减脂菜' }];
-  openSheet('自己加一个食物',
+  const curCat = old && old.cat ? old.cat : 'home';
+  openSheet(old ? '改「' + old.n + '」' : '自己加一个食物',
     `<div class="dtPickBox">
-      <div class="cfRow"><span class="cfLb">名称</span><input id="cfName" maxlength="14" placeholder="比如 妈妈做的番茄牛腩"></div>
-      <div class="cfRow"><span class="cfLb">分类</span><select id="cfCat">${cats.map(c => `<option value="${c.k}">${c.n}</option>`).join('')}</select></div>
+      <div class="cfRow"><span class="cfLb">名称</span><input id="cfName" maxlength="14" placeholder="比如 妈妈做的番茄牛腩" value="${old ? esc(old.n) : ''}"></div>
+      <div class="cfRow"><span class="cfLb">分类</span><select id="cfCat">${cats.map(c => `<option value="${c.k}"${c.k === curCat ? ' selected' : ''}>${c.n}</option>`).join('')}</select></div>
       <div class="cfGrid">
-        <label>热量<small>大卡/100g</small><input id="cfK" type="number" inputmode="decimal" placeholder="留空自动算"></label>
-        <label>蛋白<small>g/100g</small><input id="cfP" type="number" inputmode="decimal" placeholder="0"></label>
-        <label>碳水<small>g/100g</small><input id="cfC" type="number" inputmode="decimal" placeholder="0"></label>
-        <label>脂肪<small>g/100g</small><input id="cfF" type="number" inputmode="decimal" placeholder="0"></label>
+        <label>热量<small>大卡/100g</small><input id="cfK" type="number" inputmode="decimal" placeholder="留空自动算" value="${old && old.kcal ? old.kcal : ''}"></label>
+        <label>蛋白<small>g/100g</small><input id="cfP" type="number" inputmode="decimal" placeholder="0" value="${old && old.p ? old.p : ''}"></label>
+        <label>碳水<small>g/100g</small><input id="cfC" type="number" inputmode="decimal" placeholder="0" value="${old && old.c ? old.c : ''}"></label>
+        <label>脂肪<small>g/100g</small><input id="cfF" type="number" inputmode="decimal" placeholder="0" value="${old && old.f ? old.f : ''}"></label>
       </div>
       <div class="cfGrid">
-        <label>常用份量<small>克</small><input id="cfG" type="number" inputmode="decimal" value="200"></label>
-        <label>这份叫什么<small>如 盘/碗/个</small><input id="cfU" maxlength="2" value="份"></label>
+        <label>常用份量<small>克</small><input id="cfG" type="number" inputmode="decimal" value="${old && old.g ? old.g : 200}"></label>
+        <label>这份叫什么<small>如 盘/碗/个</small><input id="cfU" maxlength="2" value="${old && old.unit ? esc(old.unit) : '份'}"></label>
       </div>
       <div class="cfPhoto">
-        <div class="cfPv" id="cfPv">没有照片</div>
+        <div class="cfPv" id="cfPv">${old && old.img ? `<img src="${old.img}" alt="">` : '没有照片'}</div>
         <div class="cfPhT"><b>参考照片</b><i>选一张你自己拍的，之后列表和详情都会显示</i>
           <label class="cfUp">选择图片<input id="cfFile" type="file" accept="image/*" hidden></label></div>
       </div>
       <p class="cfNote">热量留空时按 蛋白×4 + 碳水×4 + 脂肪×9 自动算。数值只用你自己的，不会上传到别人那。</p>
     </div>
-    <div class="dtSheetBtns"><button class="btnSub" data-dtback="1">返回</button><button class="btnMain" id="cfSave">保存并加入</button></div>`,
+    <div class="dtSheetBtns">${old ? '<button class="cfDel" id="cfDel">删除</button>' : ''}<button class="btnSub" data-dtback="1">返回</button><button class="btnMain" id="cfSave">${old ? '保存修改' : '保存并加入'}</button></div>`,
     '');
-  let photo = '';
+  let photo = old && old.img ? old.img : '';
   $('#cfFile').onchange = e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -4899,15 +4911,46 @@ function cfOpenForm() {
     if (k <= 0) return toast('热量或者三大营养素至少填一项');
     const g = Math.max(1, +$('#cfG').value || 100), u = ($('#cfU').value || '份').slice(0, 2);
     const list = cfList();
-    const i = list.findIndex(o => o.n === n);
-    const obj = { n: n, kcal: k, p: p, c: c, f: f, cat: $('#cfCat').value, g: g, unit: u, img: photo, t: Date.now() };
-    if (i >= 0) list[i] = obj; else list.push(obj);
+    const obj = { n: n, kcal: k, p: p, c: c, f: f, cat: $('#cfCat').value, g: g, unit: u, img: photo, t: old ? (old.t || Date.now()) : Date.now() };
+    if (old) {
+      const dup = list.filter(o => o !== old && o.n === n)[0];
+      const i = list.indexOf(old);
+      if (i >= 0) list[i] = obj; else list.push(obj);
+      if (dup) { const j = list.indexOf(dup); if (j >= 0 && j !== list.indexOf(obj)) list.splice(j, 1); }
+    } else {
+      const i = list.findIndex(o => o.n === n);
+      if (i >= 0) list[i] = obj; else list.push(obj);
+    }
+    dtPickState.food = null;
     persist();
     if (typeof pushCloud === 'function') { pendingPush = true; }
     closeSheet();
-    toast('已保存「' + n + '」');
+    toast(old ? '已更新「' + n + '」' : '已保存「' + n + '」');
     setTimeout(() => dtOpenPicker(dtPickState.meal), 120);
   };
+  const delBtn = $('#cfDel');
+  if (delBtn && old) {
+    let armed = false, t0 = 0;
+    delBtn.onclick = () => {
+      const now = Date.now();
+      if (!armed || now - t0 > 2800) {
+        armed = true; t0 = now;
+        delBtn.classList.add('arm');
+        delBtn.textContent = '确认删除';
+        return;
+      }
+      const list = cfList();
+      const i = list.indexOf(old);
+      if (i >= 0) list.splice(i, 1);
+      if (!cfList().length && dtPickState.cat === 'custom') dtPickState.cat = 'all';
+      dtPickState.food = null;
+      persist();
+      if (typeof pushCloud === 'function') { pendingPush = true; }
+      closeSheet();
+      toast('已删除「' + old.n + '」');
+      setTimeout(() => dtOpenPicker(dtPickState.meal), 120);
+    };
+  }
 }
 
 
