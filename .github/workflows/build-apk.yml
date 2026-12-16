@@ -1,0 +1,78 @@
+name: build-apk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'index.html'
+      - 'tools/build.sh'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 补齐 SDK 组件
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          if [ ! -x "$SDK/build-tools/34.0.0/aapt2" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          fi
+          ls "$SDK/build-tools/"
+
+      - name: 还原签名
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > app/debug.jks
+
+      - name: 打包
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/app/debug.jks
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: bash tools/build.sh
+
+      - name: 读版本号
+        id: v
+        run: |
+          V=$(grep -o 'versionName="[^"]*"' app/AndroidManifest.xml | head -1 | sed 's/.*="//; s/"//')
+          echo "ver=$V" >> "$GITHUB_OUTPUT"
+          echo "版本 $V"
+
+      - name: 重命名
+        run: cp dist/tieji.apk "dist/tieji_v${{ steps.v.outputs.ver }}.apk"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.ver }}
+          name: v${{ steps.v.outputs.ver }}
+          files: dist/tieji_v${{ steps.v.outputs.ver }}.apk
+          body: GitHub Actions 自动构建 ${{ github.sha }}
+
+      - name: 更新 apk.json
+        run: |
+          V="${{ steps.v.outputs.ver }}"
+          F="dist/tieji_v$V.apk"
+          SIZE=$(stat -c%s "$F")
+          MD5=$(md5sum "$F" | cut -d' ' -f1)
+          URL="https://github.com/hutaotao1/Tieji/releases/download/v$V/tieji_v$V.apk"
+          printf '{"ver":"%s","size":%s,"md5":"%s","url":"%s","at":"%s","note":"actions 自动构建"}\n' \
+            "$V" "$SIZE" "$MD5" "$URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > apk.json
+          cat apk.json
+          git config user.name "tieji-bot"
+          git config user.email "bot@tieji.local"
+          git add apk.json
+          git commit -m "chore: apk.json -> v$V"
+          git push

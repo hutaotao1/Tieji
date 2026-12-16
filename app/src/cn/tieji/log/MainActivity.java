@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final String BASE_URL = "https://tieji.app/";
     /** App 外壳版本，界面里「安装包版本」显示这个 */
-    private static final String APP_VER = "1.8.8";
+    private static final String APP_VER = "1.8.9";
     /** 云端热更新源：GitHub 主仓 + 镜像，按顺序试，谁通用谁；最后一条是老的 Supabase 兜底 */
     private static final String[] REMOTE_BASES = new String[]{
             "https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/",
@@ -342,6 +342,9 @@ public class MainActivity extends Activity {
             }
             String body = fetchText(base + "index.html?t=" + now, 8000, 25000);
             if (body == null || body.length() < 40000 || body.indexOf("</html>") < 0) continue;
+            /* 兜底源可能比本机还旧（比如老桶没更新），旧的一律不装，免得把界面降级 */
+            String bodyVer = verOf(body);
+            if (bodyVer != null && localVer != null && cmpVer(bodyVer, localVer) <= 0) return;
             if (md5(body).equals(md5(local))) return;
             applyHtml(body);
             return;
@@ -391,6 +394,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String appVersion() {
             return APP_VER;
+        }
+
+        /* 用系统浏览器/下载器打开链接：用来下载新安装包 */
+        @JavascriptInterface
+        public void openUrl(String url) {
+            try {
+                if (url == null || url.length() < 8) return;
+                Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(it);
+            } catch (Throwable ignored) {
+            }
         }
 
         @JavascriptInterface

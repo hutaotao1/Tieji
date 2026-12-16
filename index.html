@@ -1314,6 +1314,7 @@ html[data-skin="brutal"] .dtDay b{font-weight:900;letter-spacing:1px}
       <div class="vrow"><span>上次检查</span><b id="vTime">—</b></div>
       <div class="vtip" id="vTip">装完新版或热更新后，这里的「界面版本」会跟着变，看一眼就知道有没有生效。</div>
       <button class="mini" id="vCheck" style="width:100%;margin-top:10px;padding:10px">检查更新</button>
+      <button class="mini" id="vApkGet" style="display:none;width:100%;margin-top:8px;padding:11px;border:0;background:var(--acc);color:var(--onAcc);font-weight:800">下载新版安装包</button>
     </div>
     <div class="secHead"><span>其他</span></div>
     <div class="rows">
@@ -1377,7 +1378,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.8.8';
+const APP_VER = '1.8.9';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/',
@@ -1772,6 +1773,38 @@ async function remoteVersion() {
   return m ? { ver: m[1], from: 'supabase' } : null;
 }
 
+async function apkManifest() {
+  for (let i = 0; i < REMOTE_BASES.length; i++) {
+    const txt = await fetchText(REMOTE_BASES[i] + 'apk.json?t=' + Date.now(), 5000);
+    if (!txt) continue;
+    try {
+      const j = JSON.parse(txt);
+      if (j && j.ver) return j;
+    } catch (e) { }
+  }
+  return null;
+}
+async function checkApk(manual) {
+  const btn = $('#vApkGet');
+  if (!btn) return;
+  const cur = apkVer();
+  const info = await apkManifest();
+  if (!info) { if (manual) toast('读不到安装包信息，检查网络'); return; }
+  const newer = cur !== '网页预览' && cmpVer(info.ver, cur) > 0;
+  btn.style.display = newer ? 'block' : 'none';
+  if (newer) {
+    const mb = info.size ? ' · ' + (info.size / 1048576).toFixed(1) + 'MB' : '';
+    btn.textContent = '下载新版安装包 v' + info.ver + mb;
+    btn.onclick = () => {
+      try { if (window.Android && Android.openUrl) { Android.openUrl(info.url); return; } } catch (e) { }
+      window.open(info.url, '_blank');
+    };
+    setVerTip('安装包有新版本（本机 ' + cur + ' → 云端 ' + info.ver + '）。点下面的按钮下载，装的时候选「仍要安装」即可，记录不会丢。', true);
+  } else if (manual) {
+    toast('安装包已经是最新 v' + cur);
+  }
+}
+
 async function checkVersion(manual) {
   const btn = $('#vCheck');
   if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
@@ -1812,6 +1845,7 @@ async function checkVersion(manual) {
       else toast('网页预览不会自动重载，装到手机上才生效');
     } catch (e) { }
   }
+  checkApk(manual).catch(() => { });
 }
 
 /* ---------- 草稿（按 日期|部位 分别保存，切来切去不丢） ---------- */
