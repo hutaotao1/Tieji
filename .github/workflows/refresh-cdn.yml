@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'version.json'
+      - 'apk.json'
   workflow_dispatch:
 
 jobs:
@@ -30,7 +31,7 @@ jobs:
 
       - name: 刷新 jsDelivr 缓存
         run: |
-          for f in index.html version.json; do
+          for f in index.html version.json apk.json; do
             echo "--- $f"
             curl -sS --max-time 30 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" || true
             echo
