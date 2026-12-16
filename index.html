@@ -256,7 +256,9 @@ html[data-skin="anime"] .dtRingSvg .tk,html[data-skin="minimal"] .dtRingSvg .tk{
 .dtRow .pc{flex:0 0 auto;white-space:nowrap;font-size:10px;color:var(--dim2);font-variant-numeric:tabular-nums;text-align:right;line-height:1.35}
 .dtRow .plus{width:22px;height:22px;border-radius:7px;background:var(--card2);color:var(--acc);display:grid;place-items:center;font-size:14px;font-weight:700;flex:0 0 22px}
 .dtRow{cursor:pointer}
-.dtRow .edit{width:24px;height:24px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--dim);display:grid;place-items:center;font-size:12px;line-height:1;flex:0 0 24px}
+.dtRow .edit,.dtRow .del{width:24px;height:24px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--dim);display:grid;place-items:center;font-size:12px;line-height:1;flex:0 0 24px}
+.dtRow .del.arm{flex:0 0 34px;width:34px;background:rgba(255,95,95,.22);border-color:var(--warn);color:#FFB3B3}
+.dtRow .cap{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--warn)}
 .dtRow .edit:active{background:var(--card2);border-color:var(--acc);color:var(--acc)}
 .cfDel{background:transparent!important;color:var(--warn)!important;box-shadow:inset 0 0 0 1px rgba(255,95,95,.42);flex:0 0 84px!important}
 .cfDel.arm{background:rgba(255,95,95,.2)!important;color:#FFB3B3!important;box-shadow:inset 0 0 0 1px var(--warn)}
@@ -1385,7 +1387,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.9.2';
+const APP_VER = '1.9.3';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/',
@@ -4218,8 +4220,10 @@ function dtRowHTML(f) {
       ${thumb}
       <span class="nm"><span class="nmT">${esc(f[0])}</span></span>
       <span class="pc"><b>${per}</b> 大卡<br>1${U.label} ${Math.round(U.g)}g</span>
-      ${f[5] === 'custom' ? `<button class="edit" data-dtedit="${esc(f[0])}" title="修改这个食物"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>` : ''}
-      <span class="plus">+</span></div>`;
+      ${f[5] === 'custom'
+        ? `<button class="edit" data-dtedit="${esc(f[0])}" title="修改这个食物"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
+           <button class="del" data-dtcfdel="${esc(f[0])}" title="删除这个食物"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>`
+        : '<span class="plus">+</span>'}</div>`;
 }
 function dtListHTML() {
   const q = dtPickState.q.trim();
@@ -4368,6 +4372,28 @@ $('#sheet').addEventListener('click', e => {
   if (e.target.closest('#dtCfNew')) { cfOpenForm(); return; }
   const ed = e.target.closest('[data-dtedit]');
   if (ed) { e.preventDefault(); cfOpenForm(ed.dataset.dtedit); return; }
+  const dl = e.target.closest('[data-dtcfdel]');
+  if (dl) {
+    e.preventDefault();
+    const nm = dl.dataset.dtcfdel;
+    if (!dl.dataset.arm) {
+      dl.dataset.arm = '1';
+      dl.classList.add('arm');
+      dl.innerHTML = '<span class="cap">确认</span>';
+      dtPickState._delName = nm;
+      setTimeout(() => {
+        if (!dl.dataset.arm) return;
+        delete dl.dataset.arm;
+        dl.classList.remove('arm');
+        dl.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
+        if (dtPickState._delName === nm) dtPickState._delName = '';
+      }, 3200);
+      return;
+    }
+    cfRemove(nm);
+    $('#sheetBody').innerHTML = dtListHTML();
+    return;
+  }
   const fd = e.target.closest('[data-dtfood]');
   if (fd) {
     const f = dtFood(fd.dataset.dtfood);
@@ -4854,6 +4880,18 @@ async function chatSayPart(part) {
 }
 
 /* ---------- 自定义食物 ---------- */
+function cfRemove(name) {
+  const list = cfList();
+  const i = list.findIndex(o => o.n === name);
+  if (i < 0) return false;
+  list.splice(i, 1);
+  if (!cfList().length && dtPickState.cat === 'custom') dtPickState.cat = 'all';
+  dtPickState.food = null;
+  persist();
+  if (typeof pushCloud === 'function') { pendingPush = true; }
+  toast('已删除「' + name + '」');
+  return true;
+}
 function cfCompress(file, cb) {
   const fr = new FileReader();
   fr.onload = () => {
@@ -4943,15 +4981,8 @@ function cfOpenForm(editName) {
         delBtn.textContent = '确认删除';
         return;
       }
-      const list = cfList();
-      const i = list.indexOf(old);
-      if (i >= 0) list.splice(i, 1);
-      if (!cfList().length && dtPickState.cat === 'custom') dtPickState.cat = 'all';
-      dtPickState.food = null;
-      persist();
-      if (typeof pushCloud === 'function') { pendingPush = true; }
       closeSheet();
-      toast('已删除「' + old.n + '」');
+      cfRemove(old.n);
       setTimeout(() => dtOpenPicker(dtPickState.meal), 120);
     };
   }
