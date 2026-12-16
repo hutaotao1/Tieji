@@ -40,12 +40,12 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final String BASE_URL = "https://tieji.app/";
     /** App 外壳版本，界面里「安装包版本」显示这个 */
-    private static final String APP_VER = "1.8.9";
+    private static final String APP_VER = "1.9.4";
     /** 云端热更新源：GitHub 主仓 + 镜像，按顺序试，谁通用谁；最后一条是老的 Supabase 兜底 */
     private static final String[] REMOTE_BASES = new String[]{
-            "https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/",
             "https://hutaotao1.github.io/Tieji/",
             "https://raw.githubusercontent.com/hutaotao1/Tieji/main/",
+            "https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/",
             "https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/"
     };
 
@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
             String vjson = fetchText(base + "version.json?t=" + now, 6000, 8000);
             String remoteVer = verField(vjson);
             if (remoteVer != null && localVer != null) {
-                if (cmpVer(remoteVer, localVer) <= 0) return;      /* 已经最新，直接收工 */
+                if (cmpVer(remoteVer, localVer) <= 0) continue;    /* 这个镜像还是老版本，换下一个源 */
             } else if (vjson != null && remoteVer == null) {
                 continue;                                          /* 这个镜像没有版本文件，换下一个 */
             }
@@ -344,8 +344,9 @@ public class MainActivity extends Activity {
             if (body == null || body.length() < 40000 || body.indexOf("</html>") < 0) continue;
             /* 兜底源可能比本机还旧（比如老桶没更新），旧的一律不装，免得把界面降级 */
             String bodyVer = verOf(body);
-            if (bodyVer != null && localVer != null && cmpVer(bodyVer, localVer) <= 0) return;
-            if (md5(body).equals(md5(local))) return;
+            if (bodyVer != null && localVer != null && cmpVer(bodyVer, localVer) <= 0) continue;
+            if (bodyVer != null && remoteVer != null && !bodyVer.equals(remoteVer)) continue; /* 版本文件与页面不一致，说明这源正在同步，跳过 */
+            if (md5(body).equals(md5(local))) continue;
             applyHtml(body);
             return;
         }
