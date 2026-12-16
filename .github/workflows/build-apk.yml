@@ -24,15 +24,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: 补齐 SDK 组件
+      - name: 准备 Android SDK
         run: |
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ -z "$ANDROID_HOME" ]; then echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"; fi
+          echo "SDK=$SDK"; ls "$SDK/build-tools" || true
           if [ ! -x "$SDK/build-tools/34.0.0/aapt2" ]; then
-            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;34.0.0" "platforms;android-34" || true
           fi
-          ls "$SDK/build-tools/"
+          test -x "$SDK/build-tools/34.0.0/aapt2"
 
       - name: 还原签名
         run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > app/debug.jks
