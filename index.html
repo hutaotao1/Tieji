@@ -1385,7 +1385,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.9.0';
+const APP_VER = '1.9.1';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/',
@@ -1765,15 +1765,19 @@ async function fetchText(url, ms) {
   } catch (e) { return null; } finally { clearTimeout(t); }
 }
 async function remoteVersion() {
-  for (let i = 0; i < REMOTE_BASES.length; i++) {
-    const b = REMOTE_BASES[i];
+  /* 几个源同时问，取版本号最大的那个：
+     CDN 缓存没刷干净时，先命中的源可能还是旧版本，不能就此认为「已是最新」 */
+  const got = await Promise.all(REMOTE_BASES.map(async b => {
     const txt = await fetchText(b + 'version.json?t=' + Date.now(), 5000);
-    if (!txt) continue;
+    if (!txt) return null;
     try {
       const j = JSON.parse(txt);
-      if (j && j.ver) return { ver: String(j.ver), from: b };
-    } catch (e) { }
-  }
+      return j && j.ver ? { ver: String(j.ver), from: b } : null;
+    } catch (e) { return null; }
+  }));
+  let best = null;
+  got.forEach(x => { if (x && (!best || cmpVer(x.ver, best.ver) > 0)) best = x; });
+  if (best) return best;
   /* 兜底：老桶里没有 version.json，整段拉一次找版本号 */
   const txt = await fetchText(REMOTE_BASES[REMOTE_BASES.length - 1] + 'index.html?t=' + Date.now(), 12000);
   const m = txt && txt.match(/APP_VER\s*=\s*'([0-9.]+)'/);
@@ -1781,15 +1785,14 @@ async function remoteVersion() {
 }
 
 async function apkManifest() {
-  for (let i = 0; i < REMOTE_BASES.length; i++) {
-    const txt = await fetchText(REMOTE_BASES[i] + 'apk.json?t=' + Date.now(), 5000);
-    if (!txt) continue;
-    try {
-      const j = JSON.parse(txt);
-      if (j && j.ver) return j;
-    } catch (e) { }
-  }
-  return null;
+  const got = await Promise.all(REMOTE_BASES.map(async b => {
+    const txt = await fetchText(b + 'apk.json?t=' + Date.now(), 5000);
+    if (!txt) return null;
+    try { const j = JSON.parse(txt); return j && j.ver ? j : null; } catch (e) { return null; }
+  }));
+  let best = null;
+  got.forEach(x => { if (x && (!best || cmpVer(String(x.ver), String(best.ver)) > 0)) best = x; });
+  return best;
 }
 async function checkApk(manual) {
   const btn = $('#vApkGet');
