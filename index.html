@@ -1385,7 +1385,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.9.1';
+const APP_VER = '1.9.2';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/',
@@ -4123,7 +4123,8 @@ function dtCats() { const c = DT_CATS.slice(); if (cfList().length) c.push({ k: 
 function dtFood(name) { return dtAll().find(f => f[0] === name); }
 
 function dtThumb(x) {
-  const src = (typeof FOOD_IMG !== 'undefined' && FOOD_IMG[x.n]) || '';
+  let src = (typeof FOOD_IMG !== 'undefined' && FOOD_IMG[x.n]) || '';
+  if (!src) { const cf = cfList().filter(o => o.n === x.n)[0]; src = (cf && cf.img) || ''; }
   if (src) return '<img class="dtTh" src="' + src + '" alt="">';
   return '<span class="dtTh ph">' + esc(String(x.n || '?').slice(0, 1)) + '</span>';
 }
