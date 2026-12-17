@@ -78,8 +78,10 @@ jobs:
           git push
 
       - name: 同步到 Supabase 存储（配了密钥才跑）
-        if: ${{ secrets.SUPABASE_SERVICE_KEY != '' }}
+        env:
+          SB_SK: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
+          if [ -z "$SB_SK" ]; then echo "没有配置 SUPABASE_SERVICE_KEY，跳过"; exit 0; fi
           SB=https://kfmbzvhsohcilmeoiocc.supabase.co
           for f in index.html version.json apk.json; do
             [ -f "$f" ] || continue
@@ -89,8 +91,8 @@ jobs:
             esac
             code=$(curl -s -o /tmp/sb_resp -w '%{http_code}' -X POST \
               "$SB/storage/v1/object/tieji-app/$f" \
-              -H "apikey: ${{ secrets.SUPABASE_SERVICE_KEY }}" \
-              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_KEY }}" \
+              -H "apikey: $SB_SK" \
+              -H "Authorization: Bearer $SB_SK" \
               -H "Content-Type: $CT" -H "x-upsert: true" \
               --data-binary "@$f")
             echo "$f -> HTTP $code"
