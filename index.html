@@ -170,6 +170,19 @@ html[data-skin="minimal"]{--dtC:#4A4A4A;--dtP:#141414;--dtF:#ABABAB;--ovr:#D93A3
 html[data-skin="brutal"]{--dtC:#4ECDC4;--dtP:#FF6B6B;--dtF:#FFE66D;--ovr:#C4261D}
 
 .dtTop{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+.dseg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 12px}
+.dseg button{flex:1;min-width:0;height:38px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.dseg button.on{background:var(--acc);color:var(--onAcc);font-weight:800}
+.dseg button i{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:6px;background:var(--card2);color:var(--dim)}
+.dseg button.on i{background:rgba(0,0,0,.15);color:var(--onAcc)}
+.dseg button i:empty{display:none}
+.gpTop2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.gpActs2{display:flex;gap:8px;margin:2px 0 14px}
+.gpActs2 button{flex:1;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:700}
+.gpActs2 button:active{background:var(--press)}
+.gpSetRow{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.gpSetRow span{color:var(--dim)}
+.gpSetRow b{font-weight:800}
 .dtDay{display:flex;align-items:center;gap:8px}
 .dtDay button{width:30px;height:30px;border-radius:9px;background:var(--card2);color:var(--dim);font-size:15px;line-height:1;display:grid;place-items:center}
 .dtDay button:active{background:var(--press);color:var(--txt)}
@@ -211,6 +224,13 @@ html[data-skin="anime"] .dtRingSvg .tk,html[data-skin="minimal"] .dtRingSvg .tk{
 .dtCam .tx i{font-size:11px;color:var(--onAcc);opacity:.76;font-style:normal;line-height:1.3}
 .dtCam .bg{flex:0 0 auto;font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.16);color:var(--onAcc);letter-spacing:.4px}
 .dtCam:active{transform:scale(.99)}
+.dtCam.mini{background:var(--card);border:1px solid var(--line);padding:9px 11px;margin-bottom:12px;border-radius:12px;gap:9px}
+.dtCam.mini .ic{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--card2);color:var(--dim)}
+.dtCam.mini .ic svg{width:16px;height:16px}
+.dtCam.mini .tx b{font-size:12.5px;color:var(--txt);font-weight:700;letter-spacing:0}
+.dtCam.mini .bg{font-size:9.5px;background:var(--card2);color:var(--dim2);letter-spacing:.3px}
+.gpMem .gpActs{margin-top:8px}
+.gpMem .gpActs button{height:36px;font-size:11.5px}
 
 .dtMeal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .dtMhead{display:flex;align-items:center;gap:9px;padding:12px 13px}
@@ -1193,6 +1213,11 @@ html[data-skin="brutal"] .dtDay b{font-weight:900;letter-spacing:1px}
       <button class="dtToday" id="dtBackToday">回到今天</button>
     </div>
 
+    <div class="dseg" id="dietSeg">
+      <button data-seg="diet" class="on">我的记录</button>
+      <button data-seg="group">一起减<i id="dietSegN"></i></button>
+    </div>
+
     <div class="dtHero">
       <div class="dtHeroRow">
         <div class="dtRingBox">
@@ -1215,19 +1240,9 @@ html[data-skin="brutal"] .dtDay b{font-weight:900;letter-spacing:1px}
       </div>
     </div>
 
-    <button class="dtPool" id="dtPool">
-      <span class="dtPoolIc"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 20c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8"/><path d="M16.4 6.2a3 3 0 0 1 0 5.9"/><path d="M17.6 14.4c2.2.5 3.6 2.4 3.6 5.6"/></svg></span>
-      <span class="dtPoolTx">
-        <b id="dtPoolName">组队 · 共享热量池</b>
-        <i id="dtPoolSub">和队友共用一个池子，谁超谁请客</i>
-      </span>
-      <span class="dtPoolAv" id="dtPoolAv"><span class="ghost">＋</span></span>
-      <span class="dtPoolGo">进</span>
-    </button>
-
-    <button class="dtCam" id="dtCam">
+    <button class="dtCam mini" id="dtCam">
       <span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 8.5h3l1.4-2h6.2l1.4 2h3v10h-15z"/><circle cx="12" cy="13.2" r="3.2"/></svg></span>
-      <span class="tx"><b>拍照识别热量</b><i>拍一张，自动认出菜和份量</i></span>
+      <span class="tx"><b>拍照识别热量</b></span>
       <span class="bg">即将开放</span>
     </button>
 
@@ -1240,9 +1255,12 @@ html[data-skin="brutal"] .dtDay b{font-weight:900;letter-spacing:1px}
   </section>
 
   <section id="view-group" class="hide">
-    <div class="gpTop">
-      <button class="gpBack" id="gpBack" aria-label="返回">‹</button>
-      <div class="gpTopT"><b id="gpTitle">组队</b><i id="gpSub">共享热量池</i></div>
+    <div class="dseg" id="gpSeg">
+      <button data-seg="diet">我的记录</button>
+      <button data-seg="group" class="on">一起减<i id="gpSegN"></i></button>
+    </div>
+    <div class="gpTop2">
+      <div class="gpTopT"><b id="gpTitle">共享热量</b><i id="gpSub"></i></div>
       <button class="gpInv" id="gpInvite">邀请</button>
     </div>
     <div id="gpBody"></div>
@@ -1400,7 +1418,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '1.9.6';
+const APP_VER = '1.9.7';
 /* 云端界面源：GitHub 主仓 + 免费镜像，谁通用谁；最后一条是老的 Supabase 兜底 */
 const REMOTE_BASES = [
   'https://hutaotao1.github.io/Tieji/',
@@ -4476,26 +4494,21 @@ function gpN(n) { return (n || 0).toLocaleString('en-US'); }
 function gpToday() { return todayStr(); }
 
 /* 饮食页的组队卡片：头像/文案全部按真实成员渲染 */
+function syncDietSeg(v) {
+  const cur = v || ui.view;
+  [['#dietSeg', 'diet'], ['#gpSeg', 'group']].forEach(([sel, key]) => {
+    const box = $(sel); if (!box) return;
+    box.querySelectorAll('[data-seg]').forEach(b => b.classList.toggle('on', b.dataset.seg === key));
+  });
+  const g = GPT && GPT.group;
+  const lb = g ? (g.members || []).length + '' : '';
+  ['#dietSegN', '#gpSegN'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.textContent = lb;
+  });
+}
 function renderPoolCard() {
-  const nm = $('#dtPoolName'), sb = $('#dtPoolSub'), av = $('#dtPoolAv');
-  if (!nm || !sb || !av) return;
-  if (!GPT || !GPT.group) {
-    nm.textContent = '组队 · 共享热量池';
-    sb.innerHTML = '和队友共用一个池子，谁超谁请客';
-    av.innerHTML = '<span class="ghost">＋</span>';
-    return;
-  }
-  const g = GPT.group, ms = g.members || [];
-  const totalT = ms.reduce((a, m) => a + (+m.target || 0), 0);
-  const used = ms.reduce((a, m) => a + (+m.kcal || 0), 0);
-  const left = Math.round(totalT - used);
-  const top = ms.slice().sort((a, b) => (+b.kcal || 0) - (+a.kcal || 0))[0];
-  nm.textContent = (g.name || '我的小组') + ' · ' + ms.length + ' 人共享';
-  const tail = used ? ((top && top.name) ? esc(top.name) + ' 最多' : '') : '今天还没人记录';
-  sb.innerHTML = '还剩 <em>' + left.toLocaleString('en-US') + '</em> 大卡 · ' + tail;
-  av.innerHTML = ms.slice(0, 4).map(m => m.uid === GPT.uid
-    ? '<span class="on">' + esc(avLetter(m.name)) + '</span>'
-    : '<span style="background:' + avColor(m.uid) + '">' + esc(avLetter(m.name)) + '</span>').join('');
+  syncDietSeg();
 }
 
 async function gpLoad(silent) {
@@ -4542,7 +4555,6 @@ function gpPush() {
         p_kcal: kcal, p_part: part, p_photos: photos, p_meals: meals.length,
         p_detail: detail
       });
-      if (r0 && r0.ok && part) chatSayPart(part);
     } catch (e) { }
   }, 3500);
 }
@@ -4590,7 +4602,6 @@ function gpMateSheet(m, ci) {
       <div><b>${esc(m.name)}${isMe ? ' <i style="color:var(--acc);font-style:normal">我</i>' : ''}</b>
         <div class="gpMdSub">已吃 ${gpN(m.kcal)} / 目标 ${gpN(m.target)} · ${st.txt}</div></div>
     </div>
-    <div class="gpMdSr">只展示对方今天自己上报的饮食和训练，体重体脂不上传。</div>
     <div class="gpMdTitle">今日饮食 · ${meals.length ? meals.length + ' 条' : '未记录'}</div>
     ${byMeal || '<div class="gpMdTip">今天还没有饮食记录</div>'}
     <div class="gpMdTitle">今日训练 · ${m.part ? esc(m.part) : '未记录'}</div>
@@ -4611,45 +4622,40 @@ function gpRender(err) {
   const me = GPT && GPT.uid;
 
   if (err === 'sql') {
-    ttl.textContent = '组队'; sub.textContent = '共享热量池';
+    ttl.textContent = '共享热量'; sub.textContent = '';
     inv.style.display = 'none';
-    box.innerHTML = '<div class="gpMem"><div style="font-size:12.5px;font-weight:800;margin-bottom:8px">还差一步：数据库没建表</div>'
-      + '<div style="font-size:11.5px;color:var(--dim);line-height:1.75">把 <b>组队.sql</b> 贴进 Supabase 的 SQL Editor 整段执行一次，回来重进这个页面就好了。其他功能（训练、饮食、历史）都不受影响。</div></div>';
+    box.innerHTML = '<div class="gpMem"><div style="font-size:12.5px;font-weight:800;margin-bottom:8px">数据库没建表</div>'
+      + '<div style="font-size:11.5px;color:var(--dim);line-height:1.75">把 <b>组队.sql</b> 在 Supabase 的 SQL Editor 整段执行一次。</div></div>';
     return;
   }
   if (err && err !== 'sql') {
-    ttl.textContent = '组队'; sub.textContent = '连接失败';
+    ttl.textContent = '共享热量'; sub.textContent = '';
     inv.style.display = 'none';
     box.innerHTML = '<div class="gpMem"><div style="font-size:12px;color:var(--dim);line-height:1.7">' + esc(err)
-      + '</div><div class="gpActs"><button id="gpRetry">重新加载</button></div></div>';
+      + '</div><div class="gpActs"><button id="gpRetry">重试</button></div></div>';
     const b = $('#gpRetry'); if (b) b.onclick = () => gpLoad();
     return;
   }
   if (GPT === null) {
-    ttl.textContent = '组队'; sub.textContent = '共享热量池';
+    ttl.textContent = '共享热量'; sub.textContent = '';
     inv.style.display = 'none';
     box.innerHTML = '<div class="gpMem" style="text-align:center;color:var(--dim);font-size:12px;padding:24px 0">加载中…</div>';
     return;
   }
   if (!g) {
-    ttl.textContent = '组队'; sub.textContent = '共享热量池 · 还没加入';
+    ttl.textContent = '共享热量'; sub.textContent = '';
     inv.style.display = 'none';
+    const t2 = document.querySelector('#view-group .gpTop2');
+    if (t2) t2.style.display = 'none';
     box.innerHTML = `
-      <div class="gpIntro">
-        <b>一个人记容易糊弄自己，三个人就不好意思了</b>
-        <i>组队之后，你们每天的目标合成一个大池子：谁吃超了，其他人今天就少吃点；谁练了，大家都看得到。</i>
-      </div>
       <div class="gpMem">
         <div class="gpFormHd">建一个小组</div>
-        <div class="gpForm"><input id="gpName" maxlength="14" placeholder="小组名字，比如「贵阳铁馆」" value="${esc((CUR && CUR.name) || '')}的铁馆"><button id="gpCreate">创建</button></div>
-        <div class="gpHint">建好后会生成 6 位邀请码，发给队友输入就能进。</div>
+        <div class="gpForm"><input id="gpName" maxlength="14" placeholder="小组名字" value="${esc((CUR && CUR.name) || '')}的铁馆"><button id="gpCreate">创建</button></div>
       </div>
       <div class="gpMem">
-        <div class="gpFormHd">加入别人的小组</div>
-        <div class="gpForm"><input id="gpCode" maxlength="8" placeholder="输入 6 位邀请码" autocapitalize="characters"><button id="gpJoin">加入</button></div>
-        <div class="gpHint">最多 6 人一个组，退出随时可以。</div>
-      </div>
-      <div class="gpNote">只共享热量、训练部位和训练照片数；体重、体脂等身体数据不上传。每人每天有 1,200 大卡保底，池子被吃空也不会让你饿着。</div>`;
+        <div class="gpFormHd">加入小组</div>
+        <div class="gpForm"><input id="gpCode" maxlength="8" placeholder="6 位邀请码" autocapitalize="characters"><button id="gpJoin">加入</button></div>
+      </div>`;
     const c = $('#gpCreate'), j = $('#gpJoin');
     if (c) c.onclick = async () => {
       const nm = ($('#gpName').value || '').trim();
@@ -4658,7 +4664,7 @@ function gpRender(err) {
       try {
         const r = await rpc('tj_group_create', { p_token: CUR.token, p_name: nm });
         if (!r || !r.ok) throw new Error((r && r.err) || '创建失败');
-        toast('小组建好了，邀请码 ' + r.code);
+        toast('邀请码 ' + r.code);
         await gpLoad();
       } catch (e) { toast(e.message || '创建失败'); c.disabled = false; c.textContent = '创建'; }
     };
@@ -4669,7 +4675,7 @@ function gpRender(err) {
       try {
         const r = await rpc('tj_group_join', { p_token: CUR.token, p_code: cd });
         if (!r || !r.ok) throw new Error((r && r.err) || '加入失败');
-        toast('加入成功');
+        toast('已加入');
         await gpLoad();
       } catch (e) { toast(e.message || '加入失败'); j.disabled = false; j.textContent = '加入'; }
     };
@@ -4681,23 +4687,25 @@ function gpRender(err) {
   const total = mem.reduce((a, m) => a + (+m.target || 0), 0);
   const used = mem.reduce((a, m) => a + (+m.kcal || 0), 0);
   const left = total - used;
-  const base = Math.max(total, used, 1);
   const colors = ['#C9F45A', '#7CB8FF', '#FF8A6B', '#A855F7', '#4ECDC4', '#FFD166'];
-  const sub2 = mem.length + ' 人 · 共享热量池';
-  ttl.textContent = g.name;
-  sub.textContent = sub2;
+  const myUid = me || (CUR && CUR.id) || '';
+  const myName = (CUR && CUR.name) || '';
+  const amMe = m => (!!myUid && m.uid === myUid) || (!!myName && m.name === myName);
+  const overN = mem.filter(m => m.target && m.kcal > m.target).length;
+  const top2El = document.querySelector('#view-group .gpTop2');
+  if (top2El) top2El.style.display = '';
+  ttl.textContent = g.name || '共享热量';
+  sub.textContent = mem.length + ' 人' + (overN ? ' · ' + overN + ' 人超支' : '');
   inv.style.display = '';
-  inv.textContent = '邀请';
 
-  const segs = mem.map((m, i) => `<i style="background:${colors[i % 6]};width:${(100 * (+m.kcal || 0) / base).toFixed(2)}%"></i>`).join('');
   const donut = gpDonutHTML(mem, colors, total, used, left);
-  const legend = mem.map((m, i) => `<span><i style="background:${colors[i % 6]}"></i>${esc(m.name)}${m.uid === me ? '（我）' : ''} <b>${gpN(m.kcal)}</b></span>`).join('');
+  const legend = mem.map((m, i) => `<span><i style="background:${colors[i % 6]}"></i>${esc(m.name)}${amMe(m) ? '（我）' : ''} <b>${gpN(m.kcal)}</b></span>`).join('');
 
   const cards = mem.map((m, i) => {
     const st = gpStatus(m);
     const pct = m.target ? Math.min(100, Math.round(100 * (+m.kcal || 0) / m.target)) : 0;
-    const train = m.part ? ('今天练了 ' + esc(m.part) + (m.photos ? ' · ' + m.photos + ' 张训练照' : ' · 没传照片')) : '今天还没记录训练';
-    const isMe = m.uid === me;
+    const train = m.part ? ('练了 ' + esc(m.part) + (m.photos ? ' · ' + m.photos + ' 张' : '')) : '今天没练';
+    const isMe = amMe(m);
     return `<div class="gpMem${isMe ? ' me' : ''}" data-tmate="${m.uid}">
       <div class="gpMemRow">
         <div class="gpAv" style="background:${avColor(m.uid)}">${esc(avLetter(m.name))}</div>
@@ -4705,8 +4713,8 @@ function gpRender(err) {
         <div class="gpState ${st.cls}">${st.txt}</div>
       </div>
       <div class="gpMemBar"><i class="${st.cls === 'over' ? 'over' : ''}" style="width:${pct}%"></i></div>
-      <div class="gpMemNums"><span>已吃 <b class="${st.cls === 'over' ? 'over' : ''}">${gpN(m.kcal)}</b> / 目标 ${gpN(m.target)}</span><span>${m.meals || 0} 餐</span></div>
-      ${isMe ? '' : `<div class="gpActs"><button data-like="${m.uid}" class="${m.liked ? 'liked' : ''}">👍 ${m.likes || 0}</button><button data-note="${m.uid}">💬 留言</button><button data-poke="${m.uid}">🔔 催更</button></div>`}
+      <div class="gpMemNums"><span>已吃 <b class="${st.cls === 'over' ? 'over' : ''}">${gpN(m.kcal)}</b> / ${gpN(m.target)}</span><span>${m.meals || 0} 餐</span></div>
+      ${isMe ? '' : `<div class="gpActs"><button data-like="${m.uid}" class="${m.liked ? 'liked' : ''}">👍 ${m.likes || 0}</button><button data-poke="${m.uid}">🔔 催他记录</button></div>`}
     </div>`;
   }).join('');
 
@@ -4715,64 +4723,45 @@ function gpRender(err) {
       const t = m.upd ? new Date(m.upd) : null;
       const tm = t ? (String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0')) : '--:--';
       const over = m.target && m.kcal > m.target;
-      return `<div class="gpF"><span class="tm">${tm}</span><span class="tx"><b>${esc(m.name)}</b> 今日记录 ${m.meals || 0} 餐 · <em>${gpN(m.kcal)} 大卡</em>${m.part ? ' · 练了 ' + esc(m.part) : ''}${over ? ' <u>已超目标</u>' : ''}</span></div>`;
-    }).join('') || '<div class="gpF"><span class="tm">--:--</span><span class="tx">今天还没有人记录，你是第一个？</span></div>';
+      return `<div class="gpF"><span class="tm">${tm}</span><span class="tx"><b>${esc(m.name)}</b> ${m.meals || 0} 餐 · <em>${gpN(m.kcal)} 大卡</em>${m.part ? ' · 练了 ' + esc(m.part) : ''}${over ? ' <u>已超</u>' : ''}</span></div>`;
+    }).join('') || '<div class="gpF"><span class="tm">--:--</span><span class="tx">今天还没有记录</span></div>';
 
   const leftTxt = left >= 0 ? gpN(left) : '−' + gpN(-left);
   box.innerHTML = `
     <div class="gpHero">
-      <div class="gpHeroLb"><span>共享热量池 · 今日剩余</span><em>每天 0 点重置</em></div>
+      <div class="gpHeroLb"><span>今日还剩</span></div>
       <div class="gpHeroFlex">
         <div class="gpDonut">${donut}</div>
         <div class="gpHeroRt">
           <div class="gpHeroNum"><b class="${left < total * 0.15 ? 'low' : ''}">${leftTxt}</b><span>大卡</span></div>
-          <div class="gpHeroSub">池总量 <b>${gpN(total)}</b> · 已吃掉 <b>${gpN(used)}</b><br>${left < 0 ? '已经吃超了，晚上大家清淡点' : (left < total * 0.15 ? '快见底了，晚饭都收着点' : '还有富余，正常吃就行')}</div>
+          <div class="gpHeroSub">池 <b>${gpN(total)}</b> · 已吃 <b>${gpN(used)}</b></div>
         </div>
       </div>
       <div class="gpLegend">${legend}</div>
     </div>
-    <div class="gpRules"><span>池子 = ${mem.length} 人目标合计</span><span>个人保底 ${gpN(g.floor)} 大卡</span><span class="${left < 0 ? 'warn' : ''}">超额从池里扣</span></div>
     <button class="pkEntry" id="pkEntry">
       <span class="pkEntryArt"><img alt="" data-pkimg="w"></span>
       <span class="pkEntryArt o"><img alt="" data-pkimg="o"></span>
-      <span class="pkEntryTx"><b>吃播对战 · 看谁先吃圆</b><i>两只猫按你的记录一口口吃，吃多少圆多少</i></span>
+      <span class="pkEntryTx"><b>吃播对战</b></span>
       <span class="pkEntryGo">开吃</span>
     </button>
-    <div class="gpSecHd" style="margin-top:2px"><b>小组动态</b><span>仅今天</span></div>
-    <div class="gpFeed">${feed}</div>
-    <div class="gpChatWrap">
-      <div class="gpChatHd"><b>群聊</b><span id="gpChatCnt">${g.members.length} 人 · 消息 30 天自动清</span></div>
-      <div class="chtList gpChatList" id="chtList"><div class="chtEmpty" style="padding:22px 0">加载中…</div></div>
-      <div class="chtIn2"><input id="chtInput" maxlength="200" placeholder="说点什么…" autocomplete="off"><button id="chtSend">发送</button></div>
-    </div>
-    <div class="gpSecHd"><b>今天的队友</b><span>点卡片看他的记录</span></div>
+    <div class="gpSecHd"><b>队友</b><span>${mem.length} 人</span></div>
     ${cards}
-    <div class="gpActs" style="border:0;padding:0;margin:4px 0 4px"><button id="gpLeave" style="color:var(--bad)">退出小组</button></div>
-    <div class="gpInvRow"><span>邀请码 <b>${esc(g.code)}</b> · 最多 ${g.max} 人</span><button id="gpCopy">复制</button></div>
-    <div class="gpNote">只共享热量、训练部位和照片数；体重、体脂、身体数据默认不共享。个人保底 ${gpN(g.floor)} 大卡始终生效——池子被吃空也不会让你饿着。退出后你的历史记录不受影响。</div>`;
+    <div class="gpSecHd"><b>动态</b><span>今天</span></div>
+    <div class="gpFeed">${feed}</div>
+    <div class="gpActs2"><button id="gpSet">邀请码 · 设置</button></div>`;
 
   $$('#gpBody .gpActs button[data-like]').forEach(b => {
     b.onclick = async () => {
       try {
         const r = await rpc('tj_group_like', { p_token: CUR.token, p_to: b.dataset.like });
         if (r && r.ok) { await gpLoad(true); } else toast((r && r.err) || '操作失败');
-      } catch (e) { toast('网络不稳，稍后再试'); }
+      } catch (e) { toast('网络不稳'); }
     };
   });
-  $$('#gpBody button[data-note],#gpBody button[data-poke]').forEach(b => {
-    b.onclick = () => { if (b.dataset.note) chatOpen(); else toast('已提醒他记录今天的训练'); };
+  $$('#gpBody button[data-poke]').forEach(b => {
+    b.onclick = () => toast('已提醒');
   });
-  const ci = $('#chtInput'), cs = $('#chtSend');
-  if (cs) cs.onclick = () => chatSend();
-  if (ci) ci.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); chatSend(); } };
-  chatLoad(true);
-  const cp = $('#gpCopy');
-  if (cp) cp.onclick = () => {
-    const t = '邀请码 ' + g.code + ' ,打开铁记 → 饮食 → 组队共享，输入就能进';
-    const done = () => toast('邀请码 ' + g.code + ' 已复制');
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast('邀请码 ' + g.code));
-    else toast('邀请码 ' + g.code);
-  };
   $$('#gpBody .gpMem[data-tmate]').forEach(card => {
     card.addEventListener('click', ev => {
       if (ev.target.closest('.gpActs')) return;
@@ -4786,78 +4775,39 @@ function gpRender(err) {
     const iw = pe.querySelector('[data-pkimg="w"]'), io = pe.querySelector('[data-pkimg="o"]');
     if (iw && PW.wi) iw.src = PW.wi;
     if (io && PW.oi) io.src = PW.oi;
-    pe.onclick = null; /* 交给 pkwall 的事件委托，重渲染也不会失灵 */
+    pe.onclick = null;
   }
-  const lv = $('#gpLeave');
-  if (lv) lv.onclick = async () => {
-    if (!confirm('退出这个小组？你自己的记录都还在。')) return;
-    try {
-      const r = await rpc('tj_group_leave', { p_token: CUR.token });
-      if (!r || !r.ok) throw new Error((r && r.err) || '退出失败');
-      toast('已退出小组'); GPT = null; await gpLoad();
-    } catch (e) { toast(e.message || '退出失败'); }
+  const st = $('#gpSet');
+  if (st) st.onclick = () => {
+    openSheet('小组设置',
+      `<div class="gpSetRow"><span>小组</span><b>${esc(g.name)}</b></div>
+       <div class="gpSetRow"><span>邀请码</span><b>${esc(g.code)}</b></div>
+       <div class="gpSetRow"><span>人数</span><b>${mem.length} / ${g.max}</b></div>`,
+      `<button class="btnSub" id="gpCopy2">复制邀请码</button><button class="btnSub" id="gpLeave2" style="color:var(--bad)">退出小组</button><button class="btnMain" data-close="1">关闭</button>`);
+    const cp2 = $('#gpCopy2');
+    if (cp2) cp2.onclick = () => {
+      const t = '邀请码 ' + g.code;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('已复制'), () => toast(t));
+      else toast(t);
+    };
+    const lv = $('#gpLeave2');
+    if (lv) lv.onclick = async () => {
+      try {
+        const r = await rpc('tj_group_leave', { p_token: CUR.token });
+        if (!r || !r.ok) throw new Error((r && r.err) || '退出失败');
+        closeSheet(); toast('已退出'); GPT = null; await gpLoad();
+      } catch (e) { toast(e.message || '退出失败'); }
+    };
   };
 }
 
-/* ================= 群聊 ================= */
-let CH = { msgs: [], since: null, tick: null, sending: false };
-
-function chatOpen() {
-  if (!CUR || !CUR.token) return toast('先登录账号');
-  if (!GPT || !GPT.group) return toast('先在饮食页组队');
-  if (ui.view !== 'group') setView('group');
-  setTimeout(() => { const el = $('#chtList'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 260);
-}
-function chatLeave() { chatStopTick(); }
-function chatStartTick() { chatStopTick(); CH.tick = setInterval(() => { if (ui.view === 'chat') chatLoad(true); }, 8000); }
-function chatStopTick() { if (CH.tick) { clearInterval(CH.tick); CH.tick = null; } }
-
-async function chatLoad(soft) {
-  if (!CUR || !CUR.token) return;
-  try {
-    const r = await rpc('tj_msg_list', { p_token: CUR.token, p_since: null });
-    if (!r || !r.ok) throw new Error((r && r.err) || '读取失败');
-    CH.msgs = Array.isArray(r.msgs) ? r.msgs : [];
-    chatRender(soft);
-  } catch (e) {
-    const m = String(e.message || e);
-    if (/relation|does not exist|schema cache|function|404/i.test(m)) {
-      const box = $('#chtList');
-      if (box) box.innerHTML = '<div class="chtEmpty">群聊还没建表<br>把 <b>组队.sql</b> 重新整段在 Supabase 执行一次就行</div>';
-    } else if (!soft) {
-      const box = $('#chtList');
-      if (box) box.innerHTML = '<div class="chtEmpty">' + esc(m) + '</div>';
-    }
-  }
-}
-
-function chatRender(soft) {
-  const box = $('#chtList');
-  if (!box) return;
-  const me = (GPT && GPT.uid) || '';
-  if (!CH.msgs.length) {
-    box.innerHTML = '<div class="chtEmpty">还没有人说话<br>发一句，队友下次打开就能看见</div>';
-    return;
-  }
-  const atBottom = box.scrollHeight - box.scrollTop - window.innerHeight < 120;
-  box.innerHTML = CH.msgs.map(m => {
-    if (m.kind === 'system') return `<div class="chtSys">${esc(m.body)} <b>${esc(m.t || '')}</b></div>`;
-    const mine = m.uid === me;
-    return `<div class="chtMsg ${mine ? 'me' : ''}">
-      <div class="chtAv">${esc(avLetter(m.name))}</div>
-      <div class="chtBody">
-        <div class="chtNm">${esc(m.name || '队友')} ${esc(m.t || '')}</div>
-        <div class="chtBub">${esc(m.body)}</div>
-      </div></div>`;
-  }).join('');
-  if (box.scrollHeight > box.clientHeight) box.scrollTop = box.scrollHeight;
-}
+/* ================= 头像字母 ================= */
 function avLetter(n) {
   const t = String(n || '?').trim();
   if (!t) return '?';
   return /^[A-Za-z]/.test(t) ? t[0].toUpperCase() : t[0];
 }
-/* 头像底色按 uid 稳定取色：成员增减、顺序变化都不会串色 */
+
 function avColor(id) {
   const s = String(id || 'x'), pal = ['#C9F45A', '#7CB8FF', '#FFB27A', '#C6A8FF', '#8FE0C8', '#FFC0D0'];
   let h = 7;
@@ -4865,39 +4815,6 @@ function avColor(id) {
   return pal[h % pal.length];
 }
 
-async function chatSend() {
-  const inp = $('#chtInput'), btn = $('#chtSend');
-  if (!inp || CH.sending) return;
-  const body = (inp.value || '').trim();
-  if (!body) return;
-  CH.sending = true; btn.disabled = true;
-  inp.value = '';
-  try {
-    const r = await rpc('tj_msg_send', { p_token: CUR.token, p_body: body, p_kind: 'text' });
-    if (!r || !r.ok) throw new Error((r && r.err) || '发送失败');
-    await chatLoad(true);
-    window.scrollTo(0, document.body.scrollHeight);
-  } catch (e) {
-    inp.value = body;
-    toast(String(e.message || e) || '发送失败');
-  } finally {
-    CH.sending = false; btn.disabled = false;
-  }
-}
-
-/* 打卡自动播报到群聊（同一天同一部位只说一次） */
-async function chatSayPart(part) {
-  if (!CUR || !CUR.token || !part) return;
-  const key = 'tj_say_' + CUR.id + '_' + todayStr();
-  let done = '';
-  try { done = localStorage.getItem(key) || ''; } catch (e) { }
-  if (done === part) return;
-  try {
-    const nm = (CUR.name || '有队友') + ' 今天练了 ' + part;
-    const r = await rpc('tj_msg_send', { p_token: CUR.token, p_body: nm, p_kind: 'system' });
-    if (r && r.ok) { try { localStorage.setItem(key, part); } catch (e) { } }
-  } catch (e) { }
-}
 
 /* ---------- 每道菜的图片：用户可以自己换 ---------- */
 function dtImgSheet(name) {
@@ -5073,13 +4990,16 @@ function cfOpenForm(editName) {
 }
 
 
-$('#dtPool').addEventListener('click', () => setView('group'));
-$('#gpBack').addEventListener('click', () => setView('diet'));
+document.addEventListener('click', e => {
+  const sg = e.target.closest('[data-seg]');
+  if (!sg) return;
+  setView(sg.dataset.seg === 'group' ? 'group' : 'diet');
+});
 $('#gpInvite').addEventListener('click', () => {
   if (GPT && GPT.group) toast('邀请码 ' + GPT.group.code + ' ,发给队友输入即可');
   else toast('先建一个小组，或者输入邀请码加入');
 });
-function gpStartTick() { gpStopTick(); gpTick = setInterval(() => { if (ui.view === 'group') { gpLoad(true); chatLoad(true); } }, 25000); chatStartTick(); }
+function gpStartTick() { gpStopTick(); gpTick = setInterval(() => { if (ui.view === 'group') gpLoad(true); }, 25000); }
 function gpStopTick() { if (gpTick) { clearInterval(gpTick); gpTick = null; } }
 
 /* ================= 视图切换 ================= */
@@ -5091,7 +5011,7 @@ function setView(v) {
   if (v === 'log') { ensureWorking(); renderLog(); updateSummary(); renderCal(); }
   if (v === 'diet') { renderDiet(); renderPoolCard(); }
   if (v === 'group') { gpLoad(); gpStartTick(); } else { gpStopTick(); }
-  if (v !== 'group') chatStopTick();
+  syncDietSeg(v);
   if (v === 'history') renderHistory();
   if (v === 'me') {
     renderMe(); renderVer();
