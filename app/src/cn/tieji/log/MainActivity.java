@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final String BASE_URL = "https://tieji.app/";
     /** App 外壳版本，界面里「安装包版本」显示这个 */
-    private static final String APP_VER = "1.9.8";
+    private static final String APP_VER = "1.9.9";
     /** 云端热更新源：GitHub 主仓 + 镜像，按顺序试，谁通用谁；最后一条是老的 Supabase 兜底 */
     private static final String[] REMOTE_BASES = new String[]{
             "https://hutaotao1.github.io/Tieji/",
