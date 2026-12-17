@@ -76,3 +76,24 @@ jobs:
           git add apk.json
           git commit -m "chore: apk.json -> v$V"
           git push
+
+      - name: 同步到 Supabase 存储（配了密钥才跑）
+        if: ${{ secrets.SUPABASE_SERVICE_KEY != '' }}
+        run: |
+          SB=https://kfmbzvhsohcilmeoiocc.supabase.co
+          for f in index.html version.json apk.json; do
+            [ -f "$f" ] || continue
+            case "$f" in
+              *.html) CT="text/html; charset=utf-8" ;;
+              *) CT="application/json; charset=utf-8" ;;
+            esac
+            code=$(curl -s -o /tmp/sb_resp -w '%{http_code}' -X POST \
+              "$SB/storage/v1/object/tieji-app/$f" \
+              -H "apikey: ${{ secrets.SUPABASE_SERVICE_KEY }}" \
+              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_KEY }}" \
+              -H "Content-Type: $CT" -H "x-upsert: true" \
+              --data-binary "@$f")
+            echo "$f -> HTTP $code"
+            [ "$code" = "200" ] || cat /tmp/sb_resp
+          done
+          curl -s "$SB/storage/v1/object/public/tieji-app/version.json" | head -c 200 || true

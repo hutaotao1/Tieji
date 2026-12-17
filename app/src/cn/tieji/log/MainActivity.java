@@ -43,10 +43,14 @@ public class MainActivity extends Activity {
     private static final String APP_VER = "2.0.1";
     /** 云端热更新源：GitHub 主仓 + 镜像，按顺序试，谁通用谁；最后一条是老的 Supabase 兜底 */
     private static final String[] REMOTE_BASES = new String[]{
+            "https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/",
+            "https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/",
+            "https://fastly.jsdelivr.net/gh/hutaotao1/Tieji@main/",
+            "https://gcore.jsdelivr.net/gh/hutaotao1/Tieji@main/",
             "https://hutaotao1.github.io/Tieji/",
             "https://raw.githubusercontent.com/hutaotao1/Tieji/main/",
-            "https://cdn.jsdelivr.net/gh/hutaotao1/Tieji@main/",
-            "https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/"
+            "https://gh-proxy.com/https://raw.githubusercontent.com/hutaotao1/Tieji/main/",
+            "https://ghfast.top/https://raw.githubusercontent.com/hutaotao1/Tieji/main/"
     };
 
     private WebView web;
@@ -288,6 +292,7 @@ public class MainActivity extends Activity {
             c.setReadTimeout(readMs);
             c.setInstanceFollowRedirects(true);
             c.setRequestProperty("Accept", "*/*");
+            c.setRequestProperty("User-Agent", "TiejiApp/2.1");
             c.setRequestProperty("Cache-Control", "no-cache");
             if (c.getResponseCode() != 200) return null;
             return readAll(c.getInputStream());
@@ -327,32 +332,65 @@ public class MainActivity extends Activity {
         return 0;
     }
 
+    private static final java.util.concurrent.atomic.AtomicBoolean CHECKING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
     private void checkRemote() {
-        String local = loadStartupHtml();
-        String localVer = verOf(local);
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < REMOTE_BASES.length; i++) {
-            String base = REMOTE_BASES[i];
-            String vjson = fetchText(base + "version.json?t=" + now, 6000, 8000);
-            String remoteVer = verField(vjson);
-            if (remoteVer != null && localVer != null) {
-                if (cmpVer(remoteVer, localVer) <= 0) continue;    /* 这个镜像还是老版本，换下一个源 */
-            } else if (vjson != null && remoteVer == null) {
-                continue;                                          /* 这个镜像没有版本文件，换下一个 */
-            }
-            String body = fetchText(base + "index.html?t=" + now, 8000, 25000);
-            if (body == null || body.length() < 40000 || body.indexOf("</html>") < 0) continue;
-            /* 兜底源可能比本机还旧（比如老桶没更新），旧的一律不装，免得把界面降级 */
-            String bodyVer = verOf(body);
-            if (bodyVer != null && localVer != null && cmpVer(bodyVer, localVer) <= 0) continue;
-            if (bodyVer != null && remoteVer != null && !bodyVer.equals(remoteVer)) continue; /* 版本文件与页面不一致，说明这源正在同步，跳过 */
-            if (md5(body).equals(md5(local))) continue;
-            applyHtml(body);
-            return;
-        }
+        if (!CHECKING.compareAndSet(false, true)) return;
+        boolean ok = false;
+        try { ok = doCheckRemote(); } catch (Throwable ignored) { }
+        finally { CHECKING.set(false); }
+        if (!ok) { /* 没新版或网络不通，静默 */ }
     }
 
-    private void applyHtml(final String body) {
+    private boolean doCheckRemote() {
+        final String local = loadStartupHtml();
+        final String localVer = verOf(local);
+        final String localMd5 = md5(local);
+        final long now = System.currentTimeMillis();
+        final java.util.concurrent.atomic.AtomicBoolean done =
+                new java.util.concurrent.atomic.AtomicBoolean(false);
+        final java.util.concurrent.CountDownLatch latch =
+                new java.util.concurrent.CountDownLatch(REMOTE_BASES.length);
+        /* 多源并发抢：谁先下完用谁，慢源/死源不再拖后面的源等超时 */
+        for (int i = 0; i < REMOTE_BASES.length; i++) {
+            final String base = REMOTE_BASES[i];
+            Thread t = new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        if (done.get()) return;
+                        String rv = verField(fetchText(base + "version.json?t=" + now, 4000, 5000));
+                        if (rv != null) {
+                            if (localVer != null && cmpVer(rv, localVer) <= 0) return;
+                        } else {
+                            /* 这个源没有版本文件（老桶）：先让有版本文件的源抢，15 秒还没人成功才来兜底 */
+                            try { Thread.sleep(15000); } catch (Throwable ignored) { }
+                            if (done.get()) return;
+                        }
+                        String body = fetchText(base + "index.html?t=" + now, 5000, 60000);
+                        if (body == null || body.length() < 40000 || body.indexOf("</html>") < 0) return;
+                        String bv = verOf(body);
+                        if (bv != null && localVer != null && cmpVer(bv, localVer) <= 0) return;
+                        if (bv != null && rv != null && !bv.equals(rv)) return;
+                        if (md5(body).equals(localMd5)) return;
+                        if (done.compareAndSet(false, true)) applyHtml(body, bv);
+                    } catch (Throwable ignored) {
+                    } finally {
+                        latch.countDown();
+                    }
+                }
+            });
+            t.setDaemon(true);
+            t.start();
+        }
+        try {
+            latch.await(120, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Throwable ignored) {
+        }
+        return done.get();
+    }
+
+    private void applyHtml(final String body, final String ver) {
         try {
             File tmp = new File(getFilesDir(), "app.tmp");
             FileOutputStream fo = new FileOutputStream(tmp);
@@ -367,7 +405,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 public void run() {
                     web.loadDataWithBaseURL(BASE_URL, body, "text/html", "utf-8", null);
-                    Toast.makeText(MainActivity.this, "界面已更新", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "界面已更新 " + (ver == null ? "" : ver), Toast.LENGTH_SHORT).show();
                 }
             });
         } catch (Throwable ignored) {
@@ -413,10 +451,21 @@ public class MainActivity extends Activity {
         public void checkUpdateNow() {
             Thread t = new Thread(new Runnable() {
                 public void run() {
+                    if (!CHECKING.compareAndSet(false, true)) return;
+                    boolean ok = false;
                     try {
-                        checkRemote();
+                        ok = doCheckRemote();
                     } catch (Throwable ignored) {
+                    } finally {
+                        CHECKING.set(false);
                     }
+                    final boolean got = ok;
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (!got) Toast.makeText(MainActivity.this,
+                                    "已是最新界面（或网络不通）", Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 }
             });
             t.setDaemon(true);
