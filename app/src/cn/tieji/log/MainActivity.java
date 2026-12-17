@@ -363,9 +363,8 @@ public class MainActivity extends Activity {
                         if (rv != null) {
                             if (localVer != null && cmpVer(rv, localVer) <= 0) return;
                         } else {
-                            /* 这个源没有版本文件（老桶）：先让有版本文件的源抢，15 秒还没人成功才来兜底 */
-                            try { Thread.sleep(15000); } catch (Throwable ignored) { }
-                            if (done.get()) return;
+                            /* 这个源没有版本文件（老桶/内容过期）：直接跳过，别白下几 MB 旧界面 */
+                            return;
                         }
                         String body = fetchText(base + "index.html?t=" + now, 5000, 60000);
                         if (body == null || body.length() < 40000 || body.indexOf("</html>") < 0) return;
