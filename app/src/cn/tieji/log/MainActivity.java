@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final String BASE_URL = "https://tieji.app/";
     /** App 外壳版本，界面里「安装包版本」显示这个 */
-    private static final String APP_VER = "2.2.0";
+    private static final String APP_VER = "2.3.0";
     /** 云端热更新源：GitHub 主仓 + 镜像，按顺序试，谁通用谁；最后一条是老的 Supabase 兜底 */
     private static final String[] REMOTE_BASES = new String[]{
             "https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/",
@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setUseWideViewPort(false);
         s.setLoadWithOverviewMode(false);
+        /* 吃播的桌宠是静音透明视频，必须允许无手势自动播放，否则 WebView 里宠物只出一帧 */
+        try { s.setMediaPlaybackRequiresUserGesture(false); } catch (Throwable ignored) { }
 
         web.setWebViewClient(new WebViewClient() {
             /* 动作图片本地缓存：命中直接读手机文件（秒开、可离线），
