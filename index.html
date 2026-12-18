@@ -1418,7 +1418,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '2.3.0';
+const APP_VER = '2.3.1';
 /* 图片外置到云端存储桶：界面本体只剩代码，热更新才快 */
 const IMG_BASE = 'https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/';
 function imgURL(u){ return !u ? '' : ((u.indexOf('data:')===0 || u.indexOf('http')===0) ? u : IMG_BASE + u); }
@@ -5895,12 +5895,30 @@ body.pkLock{overflow:hidden}
 /* ---- 桌宠视频层：有素材时接管宠物本体，没素材自动退回静态图 ---- */
 #pkWrap .pkPet{display:none;position:relative;width:100%;height:112px;transform-origin:50% 100%;
   transform:scaleX(-1);filter:drop-shadow(0 7px 6px rgba(120,78,50,.26))}
+#pkWrap .pkCat.vid{width:160px;height:112px}
 #pkWrap .pkCat.vid .pkPet{display:block}
 #pkWrap .pkCat.vid .pkPose{display:none}
 #pkWrap .pkPet video{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;
   transform:translateX(-50%);opacity:0;transition:opacity .14s linear;background:transparent}
 #pkWrap .pkPet video.front{opacity:1}
 #pkWrap .pkCat.vid.bite .pkPet{animation:pkChew .26s ease-in-out}
+/* 胖到最后一个档位：视频撑不出“球”，直接换成画好的球体图 */
+#pkWrap .pkCat.vid.ballmode .pkPet{display:none}
+#pkWrap .pkCat.vid.ballmode .pkPose{display:block;position:absolute;left:0;right:0;bottom:0;height:104px}
+#pkWrap .pkCat.vid.ballmode .pkPose .pkLv{display:none!important}
+#pkWrap .pkCat.vid.ballmode .pkPose .pkLv[data-lv="ball"]{display:block!important;opacity:1!important;height:104px!important}
+/* 戳一下：弹一下 + 冒心 */
+#pkWrap .pkCat.vid.poke .pkPet{animation:pkPoke .5s cubic-bezier(.3,1.4,.4,1)}
+@keyframes pkPoke{0%{scale:1 1}30%{scale:1.06 .93}60%{scale:.98 1.03}100%{scale:1 1}}
+#pkWrap .pkHeart{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);font-size:17px;
+  color:#E4746F;pointer-events:none;z-index:9;animation:pkHrt 1.1s ease-out forwards}
+@keyframes pkHrt{0%{opacity:0;translate:0 6px;scale:.6}22%{opacity:1;scale:1.1}100%{opacity:0;translate:6px -46px;scale:.85}}
+/* 放置太久：打瞌睡 */
+#pkWrap .pkCat.sleep .pkPet{filter:drop-shadow(0 7px 6px rgba(120,78,50,.26)) brightness(.94) saturate(.9)}
+#pkWrap .pkCat.sleep .pkPose{filter:brightness(.94) saturate(.9)}
+#pkWrap .pkZz{position:absolute;left:50%;bottom:118px;font-size:15px;font-weight:700;color:#9AA3B2;
+  pointer-events:none;z-index:9;animation:pkZz 2.4s ease-out infinite}
+@keyframes pkZz{0%{opacity:0;translate:0 0;scale:.8}25%{opacity:1}100%{opacity:0;translate:14px -34px;scale:1.15}}
 @keyframes pkChew{0%{scale:1 1;translate:0 0}38%{scale:1.045 .915;translate:0 7px}72%{scale:.995 1.012;translate:0 -2px}100%{scale:1 1;translate:0 0}}
 #pkWrap .pkLv{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0;
   transition:opacity .18s ease-out;will-change:opacity}
@@ -6221,12 +6239,15 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
     const w = Math.max(0, Math.min(1, L.r));
     /* 视频模式没有四档素材可换，胖瘦全靠播放层非均匀形变（横向涨、纵向压、整体下沉） */
     const isVid = L.cat.classList.contains('vid');
+    const ball = isVid && w > 0.78;
+    L.cat.classList.toggle('ballmode', ball);
     const keys = ['norm', 'chub', 'fat', 'ball'];
     const idx = w < 0.20 ? 0 : (w < 0.45 ? 1 : (w < 0.72 ? 2 : 3));
     L.lvIdx = idx;
     if (L.lastLv !== idx) { L.lastLv = idx; if (!isVid) syncEatSrc(i); }
     if (L.lv) keys.forEach((k, n) => { L.lv[k].style.opacity = n === idx ? 1 : 0; });
-    const sx = 1 + (isVid ? 0.30 : 0.04) * w, sy = 1 - (isVid ? 0.055 : 0.008) * w;
+    const sx = ball ? 1 : (1 + (isVid ? 0.30 : 0.04) * w);
+    const sy = ball ? 1 : (1 - (isVid ? 0.055 : 0.008) * w);
     const dy = 1 + 2 * w;
     const dx = (i === 1 ? -1 : 1) * 12 * w;
     let tf = 'translateX(-50%) translateX(' + dx.toFixed(1) + 'px)';
@@ -6321,6 +6342,7 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
   async function bite(i, kcal, cb) {
     const L = S.lanes[i], c = L.cat, pose = L.pose;
     if (!c || !pose) { cb && cb(); return; }
+    awake();
     const chew = kcal >= 500 ? 5 : kcal >= 300 ? 4 : kcal >= 120 ? 3 : 2;
     const SPD = Math.min(1.85, 1 + Math.max(0, L.queue.length - 3) * 0.11);
     const W = ms => pkWait(ms / SPD);
@@ -6356,6 +6378,43 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
     }
     L.busy = false;
     cb && cb();
+  }
+
+  /* ---------- 闲置久了打瞌睡，戳一下醒过来 ---------- */
+  let sleepT = 0;
+  function awake() {
+    clearTimeout(sleepT);
+    $$('#pkWrap .pkCat').forEach(function (c) {
+      c.classList.remove('sleep');
+      const zs = c.querySelectorAll('.pkZz');
+      for (let n = 0; n < zs.length; n++) zs[n].remove();
+    });
+    sleepT = setTimeout(nap, 26000);
+  }
+  function nap() {
+    if (!live) return;
+    $$('#pkWrap .pkCat').forEach(function (c) {
+      if (c.classList.contains('eating')) return;
+      c.classList.add('sleep');
+      if (!c.querySelector('.pkZz')) {
+        const z = document.createElement('div');
+        z.className = 'pkZz';
+        z.textContent = 'z Z';
+        c.appendChild(z);
+      }
+    });
+  }
+  function poke(c) {
+    if (!live) return;
+    awake();
+    c.classList.remove('poke'); void c.offsetWidth; c.classList.add('poke');
+    setTimeout(function () { c.classList.remove('poke'); }, 540);
+    const h = document.createElement('div');
+    h.className = 'pkHeart';
+    h.textContent = '♥';
+    h.style.marginLeft = ((Math.random() - .5) * 30).toFixed(0) + 'px';
+    c.parentNode.appendChild(h);
+    setTimeout(function () { h.remove(); }, 1180);
   }
 
   /* ---------- 食物掉落并喂进去 ---------- */
@@ -6482,6 +6541,7 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
 
   function start() {
     live = true;
+    awake();
     S.lanes.forEach((L, i) => {
       if (!L.queue.length) return;
       timers[i] = setTimeout(() => pump(i), 350 + i * 650);
@@ -6489,6 +6549,7 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
   }
   function stop() {
     live = false;
+    clearTimeout(sleepT);
     timers.forEach(clearTimeout); timers = [];
     phyClear();
     S && S.lanes.forEach(L => {
@@ -6565,7 +6626,9 @@ window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
   /* 用事件委托，组队页重渲染多少次入口都还能点 */
   document.addEventListener('click', function (e) {
     if (e.target.closest('#pkEntry')) { window.pkOpen(); return; }
-    if (e.target.closest('#pkClose')) { close(false); }
+    if (e.target.closest('#pkClose')) { close(false); return; }
+    const cat = e.target.closest('#pkWrap .pkCat');
+    if (cat) poke(cat);
   }, false);
 })();
 
