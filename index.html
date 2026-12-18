@@ -1418,7 +1418,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 let LS = 'tieji_v1', LSD = 'tieji_draft_v1', LSU = 'tieji_ui_v1', LIBK = 'tieji_lib_v1';
 
 
-const APP_VER = '2.2.0';
+const APP_VER = '2.3.0';
 /* 图片外置到云端存储桶：界面本体只剩代码，热更新才快 */
 const IMG_BASE = 'https://kfmbzvhsohcilmeoiocc.supabase.co/storage/v1/object/public/tieji-app/';
 function imgURL(u){ return !u ? '' : ((u.indexOf('data:')===0 || u.indexOf('http')===0) ? u : IMG_BASE + u); }
@@ -5892,6 +5892,16 @@ body.pkLock{overflow:hidden}
 #pkWrap .pkRoom[data-i="1"] .pkCat{left:62%}
 #pkWrap .pkPose{display:block;position:relative;transform-origin:50% 100%}
 #pkWrap .pkIdle{display:block;position:relative;left:50%;transform:translateX(-50%)}
+/* ---- 桌宠视频层：有素材时接管宠物本体，没素材自动退回静态图 ---- */
+#pkWrap .pkPet{display:none;position:relative;width:100%;height:112px;transform-origin:50% 100%;
+  transform:scaleX(-1);filter:drop-shadow(0 7px 6px rgba(120,78,50,.26))}
+#pkWrap .pkCat.vid .pkPet{display:block}
+#pkWrap .pkCat.vid .pkPose{display:none}
+#pkWrap .pkPet video{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;
+  transform:translateX(-50%);opacity:0;transition:opacity .14s linear;background:transparent}
+#pkWrap .pkPet video.front{opacity:1}
+#pkWrap .pkCat.vid.bite .pkPet{animation:pkChew .26s ease-in-out}
+@keyframes pkChew{0%{scale:1 1;translate:0 0}38%{scale:1.045 .915;translate:0 7px}72%{scale:.995 1.012;translate:0 -2px}100%{scale:1 1;translate:0 0}}
 #pkWrap .pkLv{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0;
   transition:opacity .18s ease-out;will-change:opacity}
 #pkWrap .pkEatF{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0}
@@ -5905,9 +5915,10 @@ body.pkLock{overflow:hidden}
   background:linear-gradient(#FFFCF6,#EAD6C2);box-shadow:0 4px 8px rgba(120,80,50,.16);transform-origin:50% 100%}
 #pkWrap .pkBowl::before{content:"";position:absolute;top:-5px;left:0;right:0;height:10px;border-radius:50%;
   background:#FFFDF9;box-shadow:inset 0 -3px 4px rgba(150,110,80,.22)}
-#pkWrap .pkRoom[data-i="0"] .pkBowl{left:61%;margin-left:-26px}
-#pkWrap .pkRoom[data-i="1"] .pkBowl{left:39%;margin-left:-26px}
+#pkWrap .pkRoom[data-i="0"] .pkBowl{left:71%;margin-left:-26px}
+#pkWrap .pkRoom[data-i="1"] .pkBowl{left:29%;margin-left:-26px}
 #pkWrap .pkBowl.hit{animation:pkHit .32s ease-out}
+#pkWrap .pkBowl.empty{opacity:.2;transition:opacity .6s ease-out}
 @keyframes pkHit{0%{transform:scaleY(1) scaleX(1)}32%{transform:scaleY(.72) scaleX(1.14)}100%{transform:scaleY(1) scaleX(1)}}
 #pkWrap .pkNum{position:absolute;left:50%;transform:translateX(-50%);font-size:18px;font-weight:800;color:#D2704A;
   text-shadow:0 2px 0 #fff;animation:pkPop .95s ease-out forwards;pointer-events:none;z-index:7}
@@ -5970,7 +5981,7 @@ body.pkLock{overflow:hidden}
       <div class="pkFloor"></div>
       <div class="pkShadow"></div>
       <div class="pkBowl"></div>
-      <div class="pkCat"><span class="pkPose"></span></div>
+      <div class="pkCat"><span class="pkPet"><video muted playsinline preload="auto" webkit-playsinline></video><video muted playsinline preload="auto" webkit-playsinline></video></span><span class="pkPose"></span></div>
     </section>
     <div class="pkSeam"><b>VS</b><div class="ln"></div><span class="heart"></span><div class="ln"></div></div>
     <section class="pkRoom" data-i="1">
@@ -5984,7 +5995,7 @@ body.pkLock{overflow:hidden}
       <div class="pkFloor"></div>
       <div class="pkShadow"></div>
       <div class="pkBowl"></div>
-      <div class="pkCat"><span class="pkPose"></span></div>
+      <div class="pkCat"><span class="pkPet"><video muted playsinline preload="auto" webkit-playsinline></video><video muted playsinline preload="auto" webkit-playsinline></video></span><span class="pkPose"></span></div>
     </section>
   </div>
   <div class="pkFoot"><span id="pkHint">食物掉进碗里 · 吃完一口就圆一点</span><b>合计 <i id="pkSum">0</i> kcal</b></div>
@@ -5999,6 +6010,8 @@ function autoArt(seed) {
 }
 window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899.webp","chub":"pk2/white_chub_247890f05f82b0fd.webp","fat":"pk2/white_fat_01cdac244589448d.webp","ball":"pk2/white_ball_975bcf242b2de652.webp","eat":[["pk2/white_eat0_0_3c21094ed228704d.webp","pk2/white_eat0_1_67e4c556c02df614.webp","pk2/white_eat0_2_bb9a250b14e99db4.webp"],["pk2/white_eat1_0_9e4930999f94ba19.webp","pk2/white_eat1_1_02d4dddc4de997c5.webp","pk2/white_eat1_2_02a3c31f38dd17d2.webp"],["pk2/white_eat2_0_9b40528a0ad15702.webp","pk2/white_eat2_1_208c34a6e446616f.webp","pk2/white_eat2_2_2d86890f634cdd53.webp"],["pk2/white_eat3_0_b593a6759880a1dc.webp","pk2/white_eat3_1_5d103e2975a23f6c.webp","pk2/white_eat3_2_2f2dea9d73b699cd.webp"]]},"orange":{"name":"芝士","norm":"pk2/orange_norm_3d18cbdf7c18ee40.webp","chub":"pk2/orange_chub_7b810c1622f8d1ac.webp","fat":"pk2/orange_fat_dc258075c98fab25.webp","ball":"pk2/orange_ball_77da25846a7aff98.webp","eat":[["pk2/orange_eat0_0_9b7346072dffae07.webp","pk2/orange_eat0_1_f2a347940325354b.webp","pk2/orange_eat0_2_cc6bb806335d7e5d.webp"],["pk2/orange_eat1_0_565b4732113bdfcb.webp","pk2/orange_eat1_1_e619d53d0435ec42.webp","pk2/orange_eat1_2_d45b9f6b1cedc5bb.webp"],["pk2/orange_eat2_0_d5823cb1e1e9f942.webp","pk2/orange_eat2_1_3852e45fb35b9909.webp","pk2/orange_eat2_2_76cc1f32cfdd87d8.webp"],["pk2/orange_eat3_0_d73a06a7475a891c.webp","pk2/orange_eat3_1_dbd3f0a56a3f7d29.webp","pk2/orange_eat3_2_675a74f7e988b2d1.webp"]]},"panda":{"name":"团团","norm":"pk2/panda_norm_3fcb7582ec5d67f4.webp","chub":"pk2/panda_chub_1a6acd62f6284a71.webp","fat":"pk2/panda_fat_dabcdafe4442f7de.webp","ball":"pk2/panda_ball_3868df84974d9186.webp","eat":[["pk2/panda_eat0_0_7e3912b2e8ee16d0.webp","pk2/panda_eat0_1_c90bb2203df4ee61.webp","pk2/panda_eat0_2_c0e5ad422887d17a.webp"],["pk2/panda_eat1_0_45037dfda080dd17.webp","pk2/panda_eat1_1_9e941b015ff1d412.webp","pk2/panda_eat1_2_86082a79ed07addf.webp"],["pk2/panda_eat2_0_b3e49d4eb3a131a0.webp","pk2/panda_eat2_1_07ffa75743f6475b.webp","pk2/panda_eat2_2_f2389f09007903a3.webp"],["pk2/panda_eat3_0_8f748f775cade26c.webp","pk2/panda_eat3_1_08952b7bbcc4776b.webp","pk2/panda_eat3_2_65b9c390a0056623.webp"]]},"dog":{"name":"豆豆","norm":"pk2/dog_norm_0f621e77b11caac5.webp","chub":"pk2/dog_chub_88422b2ac3a23e16.webp","fat":"pk2/dog_fat_0e3d2795ecb1ebf8.webp","ball":"pk2/dog_ball_5876fa21cf0ba200.webp","eat":[["pk2/dog_eat0_0_84c95f0754a45344.webp","pk2/dog_eat0_1_5527bb0fce1e9ef5.webp","pk2/dog_eat0_2_6d45395266df9a58.webp"],["pk2/dog_eat1_0_d0b183a2ea0f1c68.webp","pk2/dog_eat1_1_ec98ba5bd42ff52b.webp","pk2/dog_eat1_2_ce5b5e39abd2b918.webp"],["pk2/dog_eat2_0_dffbc1f53f451723.webp","pk2/dog_eat2_1_5ece576400180d93.webp","pk2/dog_eat2_2_c0c5046b8891edf5.webp"],["pk2/dog_eat3_0_8a8f3a6b791dd8ca.webp","pk2/dog_eat3_1_9d96edfce8a13706.webp","pk2/dog_eat3_2_667f496095804fbe.webp"]]}}
 /* 图片外置：把相对路径补成云端地址 */
+/* 桌宠素材表：白猫 puji 先上，其余角色等素材补齐再往这里加一项即可 */
+window.__PKVID={"white":{"idle":"pet/puji_idle4.webm"}};
 ;(function(){ var A=window.__PKART||{}; for(var kk in A){ var a=A[kk];
   ['norm','chub','fat','ball'].forEach(function(x){ if(a[x]) a[x]=imgURL(a[x]); });
   if(a.eat) a.eat=a.eat.map(function(row){ return row.map(function(x){ return imgURL(x); }); });
@@ -6008,6 +6021,12 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
    重新打开可完整重建；系统返回键只关这一层，不退 App。 */
 (function () {
   const ART = window.__PKART || {};
+  /* 桌宠视频素材表：{ 角色: { idle, eat, slack } }，缺哪项就自动退回那项原有的静态图表现 */
+  const VID = window.__PKVID || {};
+  const vidSrc = (art, key) => {
+    const m = VID[art];
+    return (m && m[key]) ? imgURL(m[key]) : '';
+  };
   const T = ['#E9A177', '#9CBB92'];
   let S = null, timers = [], live = false, opened = false;
 
@@ -6060,6 +6079,7 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
       el.querySelectorAll('.pkNum,.pkCrumb,.pkRing').forEach(n => n.remove());
     });
     $$('#pkWrap .pkAir').forEach(a => a.innerHTML = '');
+    $$('#pkWrap .pkBowl').forEach(b => b.classList.remove('empty', 'hit'));
     $$('#pkWrap .pkDone').forEach(t => { t.classList.remove('on'); t.textContent = ''; });
     mount(0); mount(1);
     S.lanes.forEach((L, i) => { L.r = growthR(L.kcal, L.target); });
@@ -6121,7 +6141,59 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
     L.fr = { 0: pose.querySelector('[data-f="0"]'), 1: pose.querySelector('[data-f="1"]'), 2: pose.querySelector('[data-f="2"]') };
     L.shadow = room.querySelector('.pkShadow');
     syncEatSrc(i);
+
+    /* 桌宠视频：两路交替换源；先让静态图顶着，视频就绪了再平滑接管，避免开面板时一片空白 */
+    L.pet = c.querySelector('.pkPet');
+    L.vids = L.pet ? Array.prototype.slice.call(L.pet.querySelectorAll('video')) : [];
+    L.vIdx = 0;
+    L.vCur = '';
+    if (L.pet) { L.pet.style.transition = ''; L.pet.style.transform = ''; }
+    L.vids.forEach(function (v, n) {
+      v.loop = true; v.muted = true; v.playsInline = true;
+      v.removeAttribute('src');
+      try { v.load(); } catch (e) { }
+      v.classList.toggle('front', n === 0);
+    });
+    c.classList.remove('vid');
+    c.classList.remove('bite');
+    if (vidSrc(L.art, 'idle')) {
+      petPlay(i, 'idle', function () {
+        if (L.cat && L.cat.isConnected && L.vCur === vidSrc(L.art, 'idle')) L.cat.classList.add('vid');
+      });
+    }
   }
+
+  /* ---------- 桌宠视频播放：换动作双层交叉淡入，避免切源时闪黑 ---------- */
+  function petPlay(i, key, onReady) {
+    const L = S && S.lanes && S.lanes[i];
+    if (!L || !L.vids || !L.vids.length) return false;
+    const src = vidSrc(L.art, key);
+    if (!src) return false;
+    if (L.vCur === src) {
+      const cv = L.vids[L.vIdx];
+      if (cv && cv.paused) { const pr = cv.play(); if (pr && pr.catch) pr.catch(function () { }); }
+      if (onReady) onReady();
+      return true;
+    }
+    const next = 1 - L.vIdx, v = L.vids[next];
+    if (!v) return false;
+    L.vCur = src;
+    L.vIdx = next;
+    v.src = src;
+    const go = function () {
+      if (!v.isConnected) return;
+      L.vids.forEach(function (x, n) { x.classList.toggle('front', n === next); });
+      L.vids[1 - next].pause();
+      try { v.currentTime = 0; } catch (e) { }
+      const pr = v.play();
+      if (pr && pr.catch) pr.catch(function () { });
+      if (onReady) onReady();
+    };
+    if (v.readyState >= 2) go();
+    else v.addEventListener('canplay', go, { once: true });
+    return true;
+  }
+
   function setEatFrame(i, fi) {
     const L = S.lanes[i];
     if (!L || !L.fr) return;
@@ -6147,13 +6219,14 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
     const L = S.lanes[i];
     if (!L.cat) return;
     const w = Math.max(0, Math.min(1, L.r));
-    /* 四档素材：正常 -> 微胖 -> 很胖 -> 一个球。逐档硬切（0.16s 过渡），避免半透明双影 */
+    /* 视频模式没有四档素材可换，胖瘦全靠播放层非均匀形变（横向涨、纵向压、整体下沉） */
+    const isVid = L.cat.classList.contains('vid');
     const keys = ['norm', 'chub', 'fat', 'ball'];
     const idx = w < 0.20 ? 0 : (w < 0.45 ? 1 : (w < 0.72 ? 2 : 3));
     L.lvIdx = idx;
-    if (L.lastLv !== idx) { L.lastLv = idx; syncEatSrc(i); }
+    if (L.lastLv !== idx) { L.lastLv = idx; if (!isVid) syncEatSrc(i); }
     if (L.lv) keys.forEach((k, n) => { L.lv[k].style.opacity = n === idx ? 1 : 0; });
-    const sx = 1 + 0.04 * w, sy = 1 - 0.008 * w;
+    const sx = 1 + (isVid ? 0.30 : 0.04) * w, sy = 1 - (isVid ? 0.055 : 0.008) * w;
     const dy = 1 + 2 * w;
     const dx = (i === 1 ? -1 : 1) * 12 * w;
     let tf = 'translateX(-50%) translateX(' + dx.toFixed(1) + 'px)';
@@ -6256,6 +6329,22 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
     c.classList.add('eating');
     L.busy = true;
     c.classList.remove('slumping');
+    if (c.classList.contains('vid')) {
+      /* 桌宠模式：有「吃」的视频就播那一段；没有就在原地用容器挤压打出咀嚼节奏，不用起身 */
+      petPlay(i, 'eat');
+      const beat = Math.max(210, Math.round(880 / chew));
+      for (let k = 0; k < chew; k++) {
+        c.classList.remove('bite'); void c.offsetWidth; c.classList.add('bite');
+        await W(beat);
+        if (!ok()) { c.classList.remove('bite'); L.busy = false; return; }
+        if (k === 1) crumbs(i);
+      }
+      c.classList.remove('bite');
+      petPlay(i, 'idle');
+      L.busy = false;
+      cb && cb();
+      return;
+    }
     /* 一口：低头 -> 咬住 -> 抬头嚼，全程不掉回坐姿 */
     const SEQ = [0, 1, 2, 1];
     for (let k = 0; k < chew; k++) {
@@ -6350,18 +6439,23 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
     if (!L || !c || !pose || L.slacked) return;
     L.slacked = true;
     c.classList.remove('eating');
-    const base = 'translateY(16px) scale(1.13,.76)';
-    pose.style.transition = 'transform .55s cubic-bezier(.3,1.25,.45,1)';
-    pose.style.transform = base;
+    const bw = room.querySelector('.pkBowl'); if (bw) bw.classList.add('empty');
+    const isVid = c.classList.contains('vid');
+    const tg = (isVid && L.pet) ? L.pet : pose;
+    if (isVid) petPlay(i, 'slack');
+    const nd = isVid ? (i === 0 ? -12 : 12) : 0;
+    const base = isVid ? 'scaleX(-1) translateX(' + nd + 'px) translateY(15px) scale(1.18,.70)' : 'translateY(16px) scale(1.13,.76)';
+    tg.style.transition = 'transform .55s cubic-bezier(.3,1.25,.45,1)';
+    tg.style.transform = base;
     let n = 0;
     const burp = () => {
       if (!live || !c.isConnected) return;
-      pose.style.transition = 'transform .12s ease-out';
-      pose.style.transform = 'translateY(11px) scale(1.17,.72)';
+      tg.style.transition = 'transform .12s ease-out';
+      tg.style.transform = isVid ? ('scaleX(-1) translateX(' + nd + 'px) translateY(9px) scale(1.23,.66)') : 'translateY(11px) scale(1.17,.72)';
       setTimeout(() => {
         if (!live || !c.isConnected) return;
-        pose.style.transition = 'transform .26s ease-out';
-        pose.style.transform = base;
+        tg.style.transition = 'transform .26s ease-out';
+        tg.style.transform = base;
       }, 150);
       const t = document.createElement('div');
       t.className = 'pkBurpT';
@@ -6397,7 +6491,13 @@ window.__PKART={"white":{"name":"白桃","norm":"pk2/white_norm_59529e02d1e78899
     live = false;
     timers.forEach(clearTimeout); timers = [];
     phyClear();
-    S && S.lanes.forEach(L => { if (L.grow) { cancelAnimationFrame(L.grow); L.grow = 0; } if (L.pose) { L.pose.style.transition = ''; L.pose.style.transform = ''; } if (L.cat) L.cat.classList.remove('eating', 'hop'); });
+    S && S.lanes.forEach(L => {
+      if (L.grow) { cancelAnimationFrame(L.grow); L.grow = 0; }
+      if (L.pose) { L.pose.style.transition = ''; L.pose.style.transform = ''; }
+      if (L.pet) { L.pet.style.transition = ''; L.pet.style.transform = ''; }
+      if (L.vids) L.vids.forEach(v => { try { v.pause(); } catch (e) { } });
+      if (L.cat) L.cat.classList.remove('eating', 'hop', 'bite');
+    });
     $$('#pkWrap .pkAir').forEach(a => a.innerHTML = '');
   }
 
